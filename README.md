@@ -13,8 +13,11 @@ access in Nebraska and identifying land parcels.
   statewide from the USDA Cropland Data Layer with the equation from UNL's
   Pheasant Habitat Simulator (`tools/make_habitat_model.py`, tiles in
   `tiles/habitat`). Five statewide classes; rating shown on every tap; can be
-  saved offline. CRP can't be separated from other grass. Walk-in cards also
-  show the tract's Berggren Plan priority area.
+  saved offline. CRP: walk-in "OFW CRP" areas count as CRP exactly; other CRP is
+  estimated per county from USDA FSA's "CRP Practices by County" file
+  (pheasant-useful practices only; Grassland CRP CP87/CP88 and tree practices
+  left out). Walk-in cards also show the tract's Berggren Plan priority area.
+  Rebuild: `python tools/make_habitat_model.py <year> <work_dir> . <FSA practices .xlsx>`
 - **Land use & cover**: UNL CALMIT / NE DNR 2005 Nebraska Land Use (25 classes,
   irrigated vs. dryland; converted to tiles in `tiles/landuse2005`, tap to
   identify, can be saved offline), Nebraska GAP land cover (UNL CALMIT,

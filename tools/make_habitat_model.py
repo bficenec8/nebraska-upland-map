@@ -8,14 +8,20 @@ Nebraska Game & Parks:
     and wetland, and an ~5 km window for row crop, small grain and trees.
   - N = exp(3.0666 + standardized terms ... - 0.15981)
 
-Differences from the official model (documented in the app):
-  - USDA CDL can't separate CRP from other grass, so CRP = 0 and all grass is "grass".
-  - Land cover classes are mapped from CDL codes (see CLASSES below).
+CRP (the CDL can't tell CRP from other grass):
+  - Walk-in CRP: Game & Parks' Open Fields & Waters "OFW CRP" areas are mapped,
+    so those pixels count as 100% CRP.
+  - Other CRP: USDA FSA publishes CRP acres by county and practice (not field
+    locations). Pheasant-useful practices are summed per county (Grassland CRP
+    CP87/CP88 and tree practices are left out), walk-in CRP acres are subtracted,
+    and the rest is spread over the county's grass pixels as a CRP share.
+
+Other notes: land cover classes are mapped from CDL codes (see CLASSES below).
 
 Output: tiles/habitat/{z}/{x}/{y}.png (zooms 6-12, 5 classes by statewide
-quintile) and data/habitat_meta.json (year, class breaks).
+quintile) and data/habitat_meta.json (year, class breaks, CRP summary).
 
-Usage: python make_habitat_model.py <year> <work_dir> <app_dir>
+Usage: python make_habitat_model.py <year> <work_dir> <app_dir> [<FSA CRP practices by county .xlsx>]
 """
 import json
 import math
@@ -35,6 +41,19 @@ from scipy.ndimage import uniform_filter
 from shapely.geometry import shape
 
 YEAR, WORK, APP = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+FSA_XLSX = sys.argv[4] if len(sys.argv) > 4 else None
+COUNTIES = ("https://giscat.ne.gov/enterprise/rest/services/County_Boundaries/FeatureServer/0/query"
+            "?where=1%3D1&outFields=Cnty_Name,CountyFIPS&outSR=5070&f=geojson")
+OFW_CRP = ("https://services5.arcgis.com/IOshH1zLrIieqrNk/arcgis/rest/services/OFW_2026_2027_QA_Web_Map_View/"
+           "FeatureServer/0/query?where=ProgramBou%3D%27OFW%20CRP%27&outFields=OBJECTID&outSR=5070"
+           "&resultRecordCount=2000&f=geojson")
+# FSA practice columns that give pheasants grassy/wetland cover. Left out: tree practices
+# (CP3, CP3A, CP5, CP11, CP16, CP17, CP22, CP31, CP36) and Grassland CRP (CP87, CP88),
+# which is haying/grazing land the Berggren Plan says does little for pheasants.
+CRP_PRACTICES = ["CP1", "CP2", "CP4D", "CP4B", "CP8", "CP9", "CP10", "CP12", "CP15", "CP18", "CP21",
+                 "CP23", "CP23A", "CP24", "CP25", "CP27", "CP28", "CP29", "CP30", "CP33", "CP37", "CP38",
+                 "CP39", "CP40", "CP41", "CP42", "CP43", "CP90"]
+MAX_CRP_SHARE = 0.9          # never call more than 90% of a county's grass CRP
 CDL = "https://pdi.scinet.usda.gov/image/rest/services/CDL_WM/ImageServer/exportImage"
 STATE = ("https://giscat.ne.gov/enterprise/rest/services/NebraskaStateBoundary/FeatureServer/0/query"
          "?where=1%3D1&outFields=*&outSR=5070&f=geojson")
@@ -119,14 +138,71 @@ else:
     with rasterio.open(cdl_path) as ds:
         cdl = ds.read(1)
 
+# ---------------- CRP: walk-in CRP (mapped) + county estimates ----------------
+PIX_ACRES = CELL * CELL / 4046.8564224
+is_grass = np.isin(cdl, CLASSES["grass"])
+ofw = np.zeros((H, W), dtype=bool)
+crp_pix = np.zeros((H, W), dtype=np.float32)       # CRP share of each pixel
+grass_pix = is_grass.astype(np.float32)            # non-CRP grass share of each pixel
+crp_summary = {"used": False}
+
+ofw_fc = json.loads(fetch(OFW_CRP))
+ofw_geoms = [shape(f["geometry"]) for f in ofw_fc["features"] if f.get("geometry")]
+if ofw_geoms:
+    ofw = rasterize([(g, 1) for g in ofw_geoms], out_shape=(H, W), transform=transform, fill=0, dtype="uint8") == 1
+crp_pix[ofw] = 1.0
+grass_pix[ofw] = 0.0
+log(f"walk-in CRP: {len(ofw_geoms)} areas, {ofw.sum() * PIX_ACRES:,.0f} acres")
+
+if FSA_XLSX:
+    import openpyxl  # noqa: E402
+    import re  # noqa: E402
+    rows = list(openpyxl.load_workbook(FSA_XLSX, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    # Practice codes sit in the two header rows; build column -> code.
+    hdr = [" ".join(str(x or "") for x in pair) for pair in zip(rows[3], rows[4])]
+    col_code = {}
+    for i, h in enumerate(hdr):
+        m = re.findall(r"\((CP\d+[A-Z]?)(?:&CP\d+)?\)", h.replace("\n", " "))
+        if m:
+            col_code[i] = m[-1]
+    use_cols = [i for i, c in col_code.items() if c in CRP_PRACTICES]
+    fsa = {}
+    for r in rows:
+        if r and r[1] == "NEBRASKA" and isinstance(r[0], (int, float)):
+            fsa[int(r[0]) % 1000] = sum(float(r[i] or 0) for i in use_cols)
+    log(f"FSA: {len(fsa)} counties, {sum(fsa.values()):,.0f} pheasant-useful CRP acres "
+        f"(practices used: {sorted(set(col_code[i] for i in use_cols))})")
+
+    counties = json.loads(fetch(COUNTIES))["features"]
+    cgeo = [(shape(f["geometry"]), int(str(f["properties"]["CountyFIPS"])[-3:])) for f in counties]
+    cid = rasterize(cgeo, out_shape=(H, W), transform=transform, fill=0, dtype="int32")
+    shares = {}
+    for fips, crp_acres in fsa.items():
+        in_c = cid == fips
+        remaining = max(0.0, crp_acres - (ofw & in_c).sum() * PIX_ACRES)
+        grass_acres = (is_grass & ~ofw & in_c).sum() * PIX_ACRES
+        f = min(MAX_CRP_SHARE, remaining / grass_acres) if grass_acres > 0 else 0.0
+        shares[fips] = round(f, 4)
+        sel = in_c & is_grass & ~ofw
+        crp_pix[sel] = f
+        grass_pix[sel] = 1.0 - f
+    vals = sorted(shares.values())
+    log(f"county CRP share of grass: median {vals[len(vals) // 2]:.1%}, max {vals[-1]:.1%}")
+    crp_summary = {"used": True, "fsa_file": os.path.basename(FSA_XLSX),
+                   "fsa_acres": round(sum(fsa.values())), "ofw_crp_acres": round(ofw.sum() * PIX_ACRES),
+                   "county_share_of_grass": shares}
+    del cid
+
 # ---------------- landscape shares ----------------
 def share(codes, win):
-    return uniform_filter(np.isin(cdl, codes).astype(np.float32), size=win, mode="nearest")
+    m = np.isin(cdl, codes) & ~ofw                 # walk-in CRP pixels count only as CRP
+    return uniform_filter(m.astype(np.float32), size=win, mode="nearest")
 
 log("computing landscape shares")
-grass = share(CLASSES["grass"], WIN_SMALL)
+grass = uniform_filter(grass_pix, size=WIN_SMALL, mode="nearest")
+crp = uniform_filter(crp_pix, size=WIN_SMALL, mode="nearest")
+del grass_pix, crp_pix
 wet = share(CLASSES["wet"], WIN_SMALL)
-crp = np.zeros_like(grass)                     # not available from CDL
 crop = share(CLASSES["crop"], WIN_LARGE)
 grain = share(CLASSES["grain"], WIN_LARGE)
 tree = share(CLASSES["tree"], WIN_LARGE)
@@ -209,7 +285,8 @@ for z in range(MAX_Z, MIN_Z - 1, -1):
     log(f"zoom {z}: {n_z} tiles")
 
 meta = {"year": YEAR, "breaks": breaks, "classes": {k: {"label": v[0], "color": v[1]} for k, v in DISPLAY.items()},
-        "model": "Jorgensen et al. 2014 via UNL Pheasant Habitat Simulator; CRP not separable (set to 0)"}
+        "model": "Jorgensen et al. 2014 via UNL Pheasant Habitat Simulator",
+        "crp": crp_summary}
 os.makedirs(os.path.join(APP, "data"), exist_ok=True)
 with open(os.path.join(APP, "data", "habitat_meta.json"), "w") as fh:
     json.dump(meta, fh, indent=1)
