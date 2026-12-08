@@ -1,4 +1,4 @@
-/* Offline storage for the Upland Map.
+/* Offline storage for Nebraska Upland Hunter.
  *  - Map tiles (USGS, public domain) are saved in Cache Storage; the service
  *    worker serves them when there's no signal.
  *  - Public access layers and parcels are saved in IndexedDB.

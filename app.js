@@ -1,4 +1,4 @@
-/* Nebraska Upland Map
+/* Nebraska Upland Hunter
  * Map of public hunting access (NGPC Public Access Atlas data) plus statewide
  * land parcels. Tap anywhere to identify the access area and parcel there.
  * Areas can be saved for offline use (see offline.js).

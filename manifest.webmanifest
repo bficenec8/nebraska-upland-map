@@ -1,6 +1,6 @@
 {
-  "name": "Nebraska Upland Map",
-  "short_name": "Upland Map",
+  "name": "Nebraska Upland Hunter",
+  "short_name": "Upland Hunter",
   "description": "Find public hunting access and identify land parcels in Nebraska.",
   "start_url": "./",
   "scope": "./",

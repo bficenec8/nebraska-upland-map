@@ -487,7 +487,7 @@ const Hunt = (() => {
   function toGpx() {
     const iso = (t) => new Date(t).toISOString();
     let out = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<gpx version="1.1" creator="Nebraska Upland Map" xmlns="http://www.topografix.com/GPX/1/1">\n';
+      '<gpx version="1.1" creator="Nebraska Upland Hunter" xmlns="http://www.topografix.com/GPX/1/1">\n';
     for (const m of markers) {
       out += `  <wpt lat="${m.lat.toFixed(6)}" lon="${m.lng.toFixed(6)}"><time>${iso(m.time)}</time><name>${esc(typeOf(m.type).label)}</name>` +
         `${m.note ? `<desc>${esc(m.note)}</desc>` : ''}<type>${esc(m.type)}</type></wpt>\n`;

@@ -1,4 +1,4 @@
-# Nebraska Upland Map
+# Nebraska Upland Hunter
 
 A web app (works on phone and laptop) for finding public upland bird hunting
 access in Nebraska and identifying land parcels.
