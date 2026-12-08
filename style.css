@@ -281,3 +281,47 @@ button, input, select, textarea { font-family: inherit; }
 .seg button { background: rgba(255, 250, 240, .7); font-weight: 500; }
 .type-btn { background: rgba(255, 250, 240, .85); }
 .text { background: var(--card); }
+
+/* =================== Lodge frame: square corners, framed like a map on a cabin wall =================== */
+:root {
+  --frame: #5b3a1e;          /* dark walnut */
+  --frame-hi: #8a5a30;       /* lighter edge of the moulding */
+  --gilt: #cfae72;           /* thin gold liner inside the frame */
+  --frame-shadow: 0 6px 18px rgba(30, 18, 6, .45);
+}
+
+/* Everything square */
+#search, #search-results, .fab, .panel, #sheet, .btn, .seg button, .type-btn, .text, select.text,
+.crop-details, .parcel-habitat, .owner-box, .legend-scroll, .berggren-tag, .card .note, .crop-bar,
+#toast, #rec-pill, #lidar-loading, .ph-badge, .swatch, .legend-sw, .bar {
+  border-radius: 0;
+}
+
+/* Big framed pieces: menus and the info card */
+.panel, #sheet {
+  border: 6px ridge var(--frame-hi);
+  outline: 2px solid var(--frame);
+  box-shadow: inset 0 0 0 1px var(--gilt), inset 0 0 0 3px rgba(91, 58, 30, .15), var(--frame-shadow);
+}
+.panel { top: calc(12px + var(--safe-top)); right: 12px; }
+@media (max-width: 799px) {
+  #sheet { border-bottom: none; outline: none; border-left-width: 6px; border-right-width: 6px; }
+}
+.sheet-head { box-shadow: 0 1px 0 rgba(91, 58, 30, .15); }
+
+/* Search bar and map buttons: small frames */
+#search, #search-results, .fab {
+  border: 3px ridge var(--frame-hi);
+  outline: 1px solid var(--frame);
+  box-shadow: inset 0 0 0 1px var(--gilt), 0 3px 10px rgba(30, 18, 6, .4);
+}
+#search:focus { outline: 2px solid var(--accent); }
+.fab { width: 46px; height: 46px; }
+
+/* Buttons and boxes inside the frames */
+.btn { border: 1px solid #7a3b12; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+.btn.secondary { border-color: #b8a07a; }
+.seg button, .type-btn, .text { border-color: #cdb894; }
+.crop-details, .parcel-habitat, .owner-box { border: 1px solid #cdb894; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px #e6d6b6; }
+.card { border-left-width: 6px; }
+#toast, #rec-pill, #lidar-loading { border: 1px solid rgba(0, 0, 0, .35); }
