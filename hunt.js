@@ -157,6 +157,104 @@ const Hunt = (() => {
     trackLines.set(t.id, line);
   }
 
+  // ---------------- Automatic details (place, habitat, crop, weather) ----------------
+  const COUNTED = { rooster: 'Roosters', hen: 'Hens', covey: 'Birds in covey', grouse: 'Birds', harvest: 'Birds taken' };
+  const WX = (c) => c === 0 ? 'Clear' : c <= 2 ? 'Partly cloudy' : c === 3 ? 'Overcast' : c <= 48 ? 'Fog'
+    : c <= 57 ? 'Drizzle' : c <= 67 ? 'Rain' : c <= 77 ? 'Snow' : c <= 82 ? 'Rain showers' : c <= 86 ? 'Snow showers' : 'Thunderstorm';
+  const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+
+  /** Weather at a place and time (Open-Meteo, hourly, up to ~3 months back). Needs a signal. */
+  async function weatherAt(latlng, time) {
+    if (!navigator.onLine || Date.now() - time > 90 * 864e5) return null;
+    const day = new Date(time).toISOString().slice(0, 10);
+    const q = new URLSearchParams({
+      latitude: latlng.lat.toFixed(3), longitude: latlng.lng.toFixed(3),
+      hourly: 'temperature_2m,wind_speed_10m,wind_direction_10m,weather_code',
+      temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', timezone: 'GMT', start_date: day, end_date: day,
+    });
+    try {
+      const j = await withTimeout(fetch(`https://api.open-meteo.com/v1/forecast?${q}`).then(r => r.json()), 10000);
+      const h = j.hourly;
+      if (!h || !h.time) return null;
+      let best = 0;
+      h.time.forEach((t, i) => { if (Math.abs(Date.parse(t + 'Z') - time) < Math.abs(Date.parse(h.time[best] + 'Z') - time)) best = i; });
+      return {
+        tempF: Math.round(h.temperature_2m[best]), windMph: Math.round(h.wind_speed_10m[best]),
+        windFrom: compass(h.wind_direction_10m[best]), sky: WX(h.weather_code[best]),
+      };
+    } catch (e) { return null; }
+  }
+  const weatherText = (w) => w ? `${w.tempF}°F · wind ${w.windFrom} ${w.windMph} mph · ${w.sky}` : '';
+
+  /** Crop or cover at a point from the newest USDA Cropland Data Layer. Needs a signal. */
+  async function cropAt(latlng) {
+    if (!navigator.onLine) return null;
+    try {
+      const { classes, latestYear } = await cdlInfo();
+      const params = new URLSearchParams({
+        geometry: JSON.stringify({ x: latlng.lng, y: latlng.lat, spatialReference: { wkid: 4326 } }),
+        geometryType: 'esriGeometryPoint', time: String(Date.UTC(latestYear, 0, 1)),
+        returnGeometry: 'false', returnCatalogItems: 'false', f: 'json',
+      });
+      const r = await withTimeout(fetch(`${CDL_SVC}/identify?${params}`).then(x => x.json()), 10000);
+      const c = classes[parseInt(r.value, 10)];
+      return c ? `${c[0]} (${latestYear})` : null;
+    } catch (e) { return null; }
+  }
+
+  /** Public area / walk-in / private parcel at a point. Works offline where data is saved. */
+  async function placeAt(latlng) {
+    const out = { areas: [], county: '', parcelId: '', owner: '' };
+    try {
+      const access = await accessAt(latlng);
+      for (const { def, p } of access || []) {
+        let name = p.AreaName;
+        if (def.id === 'ofw') {
+          const area = typeof berggrenAreaName === 'function' ? berggrenAreaName(p) : '';
+          name = `Walk-in: ${String(p.ProgramBou || 'Open Fields & Waters').replace(/^OFW\s*/, '')}${area ? ` (Berggren ${area})` : ''}`;
+        }
+        if (name && !out.areas.includes(name)) out.areas.push(name);
+        if (!out.county && p.County) out.county = p.County;
+      }
+    } catch (e) { /* no access data */ }
+    try {
+      const parcel = await parcelAt(latlng);
+      if (parcel && typeof parcel === 'object') {
+        const pp = parcel.properties;
+        out.parcelId = pp.Parcel_ID || pp.State_PID || '';
+        out.county = countyFromFips(pp.County_ID) || out.county;
+        const o = owners.get(parcelKey(pp));
+        if (o && o.name) out.owner = o.name;
+      }
+    } catch (e) { /* no parcel data */ }
+    return out;
+  }
+  const placeText = (d) => d.areas && d.areas.length ? d.areas.join('; ')
+    : d.parcelId ? `Private land, parcel ${d.parcelId}${d.owner ? ` (${d.owner})` : ''}` : '';
+
+  /** Look up and save a mark's details. Safe to run again later (e.g. after recording offline). */
+  async function enrichMark(m) {
+    const ll = L.latLng(m.lat, m.lng);
+    const [place, habitat, crop, weather] = await Promise.all([
+      placeAt(ll),
+      landuseAt(ll, HABITAT).then(h => h && h.name).catch(() => null),
+      cropAt(ll),
+      weatherAt(ll, m.time),
+    ]);
+    m.details = Object.assign({}, m.details, {
+      place: placeText(place) || (m.details && m.details.place) || '',
+      county: place.county || (m.details && m.details.county) || '',
+      habitat: habitat || (m.details && m.details.habitat) || '',
+      crop: crop || (m.details && m.details.crop) || '',
+      weather: weather || (m.details && m.details.weather) || null,
+      filled: Date.now(),
+    });
+    await put('markers', m);
+    return m;
+  }
+  const needsDetails = (d) => !d || !d.weather || !d.crop;
+  const enrichTried = new Set();
+
   // ---------------- Marks ----------------
   /** Where a new mark goes: your GPS spot if it's fresh, otherwise the map center. */
   function markPosition() {
@@ -166,10 +264,13 @@ const Hunt = (() => {
 
   async function addMarker(type, latlng) {
     const m = { id: newId('m'), type, lat: +latlng.lat.toFixed(6), lng: +latlng.lng.toFixed(6), time: Date.now(), note: '' };
+    if (COUNTED[type] && type !== 'covey') m.count = 1;
+    if (rec) m.trackId = rec.id; // marked while recording a hunt
     markers.push(m);
     await put('markers', m);
     if (!settings.hunt) setVisible(true);
     drawMarker(m);
+    enrichMark(m).catch(() => {}); // fills in place, habitat, crop and weather in the background
     return m;
   }
 
@@ -206,12 +307,27 @@ const Hunt = (() => {
     const m = markers.find(x => x.id === id);
     if (!m) return;
     const t = typeOf(m.type);
+    const d = m.details || {};
+    const track = m.trackId && tracks.find(x => x.id === m.trackId);
     clearHighlight();
     showSheet(`<div class="card" style="--c:${t.color}">
       <div class="kind">Hunt log mark</div>
-      <h4><span class="emo-inline">${glyph(m.type)}</span> ${esc(t.label)}</h4>
-      <dl><dt>When</dt><dd>${esc(when(m.time))}</dd>
-          <dt>Location</dt><dd>${m.lat.toFixed(5)}, ${m.lng.toFixed(5)}</dd></dl>
+      <h4><span class="emo-inline">${glyph(m.type)}</span> ${esc(t.label)}${m.count > 1 ? ` × ${m.count}` : ''}</h4>
+      ${COUNTED[m.type] ? `<div class="count-row"><span>${COUNTED[m.type]}</span>
+          <button class="btn small secondary" id="mk-minus" aria-label="Fewer">−</button>
+          <b id="mk-count">${m.count || '—'}</b>
+          <button class="btn small secondary" id="mk-plus" aria-label="More">+</button></div>` : ''}
+      ${dl([
+        ['When', esc(when(m.time))],
+        ['Where', esc(d.place)],
+        ['County', esc(d.county)],
+        ['Habitat', d.habitat ? `${esc(d.habitat)} <small>(pheasant model)</small>` : ''],
+        ['Crop / cover', esc(d.crop)],
+        ['Weather', esc(weatherText(d.weather))],
+        ['Hunt', track ? esc(track.name) : ''],
+        ['GPS', `${m.lat.toFixed(5)}, ${m.lng.toFixed(5)}`],
+      ])}
+      ${needsDetails(d) ? `<div class="fine" id="mk-fill-row">${navigator.onLine ? 'Looking up details…' : 'Some details need a signal. Open this mark again when you have one.'}</div>` : ''}
       <textarea id="mk-note" class="text area" placeholder="Add a note (dog work, cover type, wind…)">${esc(m.note)}</textarea>
       <div class="btn-row">
         <button class="btn small" id="mk-save">Save note</button>
@@ -219,6 +335,20 @@ const Hunt = (() => {
         <button class="btn small secondary" id="mk-move">Move</button>
         <button class="btn small danger" id="mk-del">Delete</button>
       </div>${googleMapsButtons(L.latLng(m.lat, m.lng))}</div>`);
+    // Fill in missing details (e.g. a mark made with no signal) and refresh the card.
+    if (needsDetails(d) && navigator.onLine && !enrichTried.has(m.id)) {
+      enrichTried.add(m.id); // one try per mark per app session, so a failed lookup can't loop
+      enrichMark(m).then(() => { if (!$('sheet').hidden && $('mk-note')) showMarker(m.id); }).catch(() => {});
+    } else if (needsDetails(d) && $('mk-fill-row')) {
+      $('mk-fill-row').textContent = navigator.onLine ? 'Some details weren\'t available for this spot.' : 'Some details need a signal. Open this mark again when you have one.';
+    }
+    const setCount = async (n) => {
+      m.count = Math.max(1, n);
+      $('mk-count').textContent = m.count;
+      await put('markers', m);
+    };
+    if ($('mk-minus')) $('mk-minus').onclick = () => setCount((m.count || 1) - 1);
+    if ($('mk-plus')) $('mk-plus').onclick = () => setCount((m.count || 0) + 1);
     $('mk-save').onclick = async () => {
       m.note = $('mk-note').value.trim();
       await put('markers', m);
@@ -314,6 +444,7 @@ const Hunt = (() => {
       if (!settings.hunt) setVisible(true);
       drawTrack(t);
       toast(`Saved "${t.name}" · ${miles(t.distance)}`, 4000);
+      enrichTrack(t).catch(() => {}); // areas walked + weather, in the background
     }
     updateRecUI();
     render();
@@ -363,21 +494,87 @@ const Hunt = (() => {
     map.fitBounds(trackLines.get(t.id).getBounds(), { padding: [40, 40], maxZoom: 17 });
   }
 
+  /** Areas and counties a track passed through, plus weather at the start. Safe to rerun. */
+  async function enrichTrack(t) {
+    const pts = t.points;
+    // Sample about every 200 m (at most 40 lookups) along the track.
+    const samples = [];
+    let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      if (i > 0) acc += map.distance([pts[i - 1][0], pts[i - 1][1]], [pts[i][0], pts[i][1]]);
+      if (i === 0 || i === pts.length - 1 || acc >= 200) { samples.push(L.latLng(pts[i][0], pts[i][1])); acc = 0; }
+    }
+    const step = Math.max(1, Math.ceil(samples.length / 40));
+    const areas = new Set(), counties = new Set(), parcels = new Set();
+    for (let i = 0; i < samples.length; i += step) {
+      const pl = await placeAt(samples[i]);
+      (pl.areas.length ? pl.areas : pl.parcelId ? [`Private parcel ${pl.parcelId}${pl.owner ? ` (${pl.owner})` : ''}`] : [])
+        .forEach(a => areas.add(a));
+      if (pl.county) counties.add(pl.county);
+      if (pl.parcelId) parcels.add(pl.parcelId);
+    }
+    const weather = await weatherAt(L.latLng(pts[0][0], pts[0][1]), t.start);
+    t.details = {
+      areas: [...areas].slice(0, 12), counties: [...counties], parcels: parcels.size,
+      weather: weather || (t.details && t.details.weather) || null,
+      filled: navigator.onLine ? Date.now() : null, // offline: try again (for weather) next time
+    };
+    await put('tracks', t);
+    return t;
+  }
+
+  /** Marks made during a track (by link, or by time and place for older/imported tracks). */
+  function marksDuring(t) {
+    const line = trackLines.get(t.id);
+    const b = line ? line.getBounds().pad(0.1) : null;
+    return markers.filter(m => m.trackId === t.id ||
+      (!m.trackId && m.time >= t.start && m.time <= (t.end || t.start) && (!b || b.contains([m.lat, m.lng]))));
+  }
+  /** "3 roosters · 2 hens · 1 harvested" style tally (uses bird counts). */
+  function birdTally(list) {
+    const n = (type) => list.filter(m => m.type === type).reduce((s, m) => s + (m.count || 1), 0);
+    const parts = [];
+    const add = (v, one, many) => { if (v) parts.push(`${v} ${v === 1 ? one : many}`); };
+    add(n('rooster'), 'rooster', 'roosters'); add(n('hen'), 'hen', 'hens');
+    add(list.filter(m => m.type === 'covey').length, 'covey', 'coveys');
+    add(n('grouse'), 'grouse/chicken', 'grouse/chickens'); add(n('harvest'), 'bird taken', 'birds taken');
+    return parts.join(' · ');
+  }
+
   function showTrack(id) {
     const t = tracks.find(x => x.id === id);
     if (!t) return;
+    const d = t.details || {};
+    const ms = (t.end || t.start) - t.start;
+    const mph = ms > 60000 ? (t.distance / 1609.344) / (ms / 3600000) : 0;
+    const during = marksDuring(t);
     clearHighlight();
     showSheet(`<div class="card" style="--c:#d63af9">
-      <div class="kind">Recorded track</div>
+      <div class="kind">Recorded hunt</div>
       <h4>${esc(t.name)}</h4>
-      <dl><dt>Started</dt><dd>${esc(when(t.start))}</dd>
-          <dt>Distance</dt><dd>${miles(t.distance)}</dd>
-          <dt>Time</dt><dd>${duration(t.end - t.start)}</dd></dl>
+      ${dl([
+        ['Started', esc(when(t.start))],
+        ['Ended', t.end ? esc(new Date(t.end).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) : ''],
+        ['Distance', miles(t.distance)],
+        ['Time', duration(ms)],
+        ['Avg pace', mph ? `${mph.toFixed(1)} mph` : ''],
+        ['Weather', esc(weatherText(d.weather))],
+        ['Birds', esc(birdTally(during)) || (during.length ? '' : 'No birds marked')],
+        ['Marks', during.length ? String(during.length) : ''],
+        ['Counties', esc((d.counties || []).join(', '))],
+      ])}
+      ${d.areas && d.areas.length ? `<div class="crop-title small">Ground covered</div>
+        <ul class="area-list">${d.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      ${!d.filled ? `<div class="fine" id="tr-fill-row">${navigator.onLine ? 'Looking up areas and weather…' : 'Areas and weather fill in when you have a signal.'}</div>` : ''}
       <div class="btn-row">
         <button class="btn small secondary" id="tr-view">Zoom to track</button>
         <button class="btn small secondary" id="tr-rename">Rename</button>
         <button class="btn small danger" id="tr-del">Delete</button>
       </div></div>`);
+    if (!d.filled && navigator.onLine && !enrichTried.has(t.id)) {
+      enrichTried.add(t.id);
+      enrichTrack(t).then(() => { if (!$('sheet').hidden && $('tr-view')) showTrack(t.id); }).catch(() => {});
+    }
     $('tr-view').onclick = () => viewTrack(t);
     $('tr-rename').onclick = async () => { await renameTrack(t); showTrack(t.id); };
     $('tr-del').onclick = () => deleteTrack(t);
@@ -460,7 +657,8 @@ const Hunt = (() => {
     ul.innerHTML = list.length ? '' : '<li class="fine">No tracks yet.</li>';
     for (const t of list) {
       const li = document.createElement('li');
-      li.innerHTML = `<div><b>${esc(t.name)}</b><small>${esc(trackStats(t))}</small></div>
+      const tally = birdTally(marksDuring(t));
+      li.innerHTML = `<div><b>${esc(t.name)}</b><small>${esc(trackStats(t))}${tally ? `<br>${esc(tally)}` : ''}</small></div>
         <button class="btn small secondary" data-act="view">View</button>
         <button class="btn small secondary" data-act="ren" aria-label="Rename">✎</button>
         <button class="btn small danger" data-act="del" aria-label="Delete">✕</button>`;
@@ -475,6 +673,49 @@ const Hunt = (() => {
     $('marker-summary').innerHTML = markers.length
       ? Object.entries(counts).map(([k, n]) => `<span class="emo-inline">${glyph(k)}</span> ${n}`).join(' &nbsp; ')
       : 'No marks yet.';
+
+    // Season summary: Nebraska upland seasons run fall to winter, so a season starts Sept 1.
+    const now = new Date();
+    const seasonYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+    const seasonStart = new Date(seasonYear, 8, 1).getTime();
+    const sTracks = tracks.filter(t => t.start >= seasonStart);
+    const sMarks = markers.filter(m => m.time >= seasonStart);
+    const sum = (type) => sMarks.filter(m => m.type === type).reduce((s, m) => s + (m.count || 1), 0);
+    const hours = sTracks.reduce((s, t) => s + ((t.end || t.start) - t.start), 0) / 3600000;
+    const days = new Set(sTracks.map(t => new Date(t.start).toDateString())).size;
+    const stat = (v, label) => `<div class="season-stat"><b>${v}</b><span>${label}</span></div>`;
+    $('season-title').textContent = `This season (${seasonYear}–${String(seasonYear + 1).slice(2)})`;
+    $('season-summary').innerHTML =
+      stat(days, days === 1 ? 'day out' : 'days out') +
+      stat((sTracks.reduce((s, t) => s + t.distance, 0) / 1609.344).toFixed(1), 'miles walked') +
+      stat(hours.toFixed(1), 'hours') +
+      stat(sum('rooster'), 'roosters') +
+      stat(sum('hen'), 'hens') +
+      stat(sMarks.filter(m => m.type === 'covey').length, 'coveys') +
+      stat(sum('grouse'), 'grouse / chickens') +
+      stat(sum('harvest'), 'birds taken') +
+      stat(hours >= 0.25 ? (sTracks.flatMap(marksDuring).filter(m => m.type === 'rooster')
+        .reduce((s, m) => s + (m.count || 1), 0) / hours).toFixed(1) : '—', 'roosters / hour hunted');
+
+    // Recent marks with their details; tap one to go to it.
+    const recent = [...markers].sort((a, b) => b.time - a.time).slice(0, 12);
+    const rl = $('recent-marks');
+    rl.innerHTML = '';
+    for (const m of recent) {
+      const d = m.details || {};
+      const li = document.createElement('li');
+      li.className = 'recent-mark';
+      li.innerHTML = `<span class="emo-inline">${glyph(m.type)}</span>
+        <div><b>${esc(typeOf(m.type).label)}${m.count > 1 ? ` × ${m.count}` : ''}</b>
+          <small>${esc(when(m.time))}${d.place ? ` · ${esc(d.place)}` : d.county ? ` · ${esc(d.county)} Co.` : ''}</small></div>`;
+      li.onclick = () => {
+        $('hunt-panel').hidden = true;
+        if (!settings.hunt) setVisible(true);
+        map.setView([m.lat, m.lng], Math.max(map.getZoom(), 15));
+        showMarker(m.id);
+      };
+      rl.appendChild(li);
+    }
     const perm = [...owners.values()].filter(o => o.status === 'yes').length;
     $('owner-summary').textContent = owners.size
       ? `Landowner notes on ${owners.size} parcel${owners.size === 1 ? '' : 's'} (${perm} with permission).`
@@ -488,9 +729,15 @@ const Hunt = (() => {
     const iso = (t) => new Date(t).toISOString();
     let out = '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<gpx version="1.1" creator="Nebraska Upland Hunter" xmlns="http://www.topografix.com/GPX/1/1">\n';
+    const NS = 'xmlns:upland="https://bficenec8.github.io/nebraska-upland-map"';
     for (const m of markers) {
+      const d = m.details || {};
+      // Readable summary for other apps; full record in <extensions> for re-import here.
+      const desc = [m.count > 1 ? `${COUNTED[m.type] || 'Count'}: ${m.count}` : '', m.note, d.place, weatherText(d.weather),
+        d.habitat ? `Habitat: ${d.habitat}` : '', d.crop ? `Crop: ${d.crop}` : ''].filter(Boolean).join(' · ');
       out += `  <wpt lat="${m.lat.toFixed(6)}" lon="${m.lng.toFixed(6)}"><time>${iso(m.time)}</time><name>${esc(typeOf(m.type).label)}</name>` +
-        `${m.note ? `<desc>${esc(m.note)}</desc>` : ''}<type>${esc(m.type)}</type></wpt>\n`;
+        `${desc ? `<desc>${esc(desc)}</desc>` : ''}<type>${esc(m.type)}</type>` +
+        `<extensions><upland:mark ${NS}>${esc(JSON.stringify(m))}</upland:mark></extensions></wpt>\n`;
     }
     // Landowner notes: a waypoint at the parcel center, with the full record
     // (including the parcel outline) tucked in <extensions> for re-import.
@@ -504,7 +751,8 @@ const Hunt = (() => {
         `<extensions><upland:owner xmlns:upland="https://bficenec8.github.io/nebraska-upland-map">${esc(JSON.stringify(o))}</upland:owner></extensions></wpt>\n`;
     }
     for (const t of tracks) {
-      out += `  <trk><name>${esc(t.name)}</name><trkseg>\n`;
+      const info = { id: t.id, name: t.name, start: t.start, end: t.end, distance: t.distance, details: t.details || null };
+      out += `  <trk><name>${esc(t.name)}</name><extensions><upland:track ${NS}>${esc(JSON.stringify(info))}</upland:track></extensions><trkseg>\n`;
       for (const p of t.points) out += `    <trkpt lat="${p[0]}" lon="${p[1]}"><time>${iso(p[2])}</time></trkpt>\n`;
       out += '  </trkseg></trk>\n';
     }
@@ -557,8 +805,16 @@ const Hunt = (() => {
       const typeText = childText(w, 'type');
       const type = TYPES[typeText] ? typeText : 'note';
       const name = childText(w, 'name');
-      const note = childText(w, 'desc') || (type === 'note' ? name : '');
-      const m = { id: newId('m'), type, lat, lng, time, note };
+      let m;
+      let saved = null;
+      try { saved = JSON.parse(childText(w, 'upland:mark') || 'null'); } catch (e) { /* plain GPX */ }
+      if (saved && saved.type) {
+        // Our own export: restore the full record (count, details, notes, hunt link).
+        m = Object.assign({}, saved, { id: newId('m'), lat, lng, time, type });
+      } else {
+        const note = childText(w, 'desc') || (type === 'note' ? name : '');
+        m = { id: newId('m'), type, lat, lng, time, note };
+      }
       await put('markers', m);
       markers.push(m);
       drawMarker(m);
@@ -574,7 +830,11 @@ const Hunt = (() => {
       let distance = 0;
       for (let i = 1; i < pts.length; i++) distance += map.distance([pts[i - 1][0], pts[i - 1][1]], [pts[i][0], pts[i][1]]);
       const start = pts[0][2] || Date.now();
-      const t = { id: newId('t'), name, start, end: pts[pts.length - 1][2] || start, points: pts, distance, recording: false };
+      let info = null;
+      try { info = JSON.parse(childText(trk, 'upland:track') || 'null'); } catch (e) { /* plain GPX */ }
+      const t = { id: (info && info.id) || newId('t'), name, start, end: pts[pts.length - 1][2] || start, points: pts, distance, recording: false };
+      if (info && info.details) t.details = info.details;
+      if (info && info.end) t.end = info.end;
       await put('tracks', t);
       tracks.push(t);
       drawTrack(t);

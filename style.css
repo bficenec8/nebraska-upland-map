@@ -212,6 +212,20 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .leaflet-control-attribution { font-size: 10px; }
 .leaflet-bottom.leaflet-left { margin-bottom: var(--safe-bottom); }
 
+/* Hunt log details */
+.count-row { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 2px 0 10px; }
+.count-row span { flex: 1; color: var(--muted); }
+.count-row b { min-width: 24px; text-align: center; font-size: 18px; }
+.count-row .btn.small { width: 40px; padding: 0; font-size: 20px; }
+.area-list { margin: 2px 0 8px; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+.season-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.season-stat { background: rgba(255, 250, 240, .75); border: 1px solid #cdb894; padding: 6px 4px; text-align: center; }
+.season-stat b { display: block; font-family: var(--font-head, inherit); font-size: 20px; color: #3b2f1e; }
+.season-stat span { display: block; font-size: 11px; color: var(--muted); line-height: 1.2; }
+.recent-mark { cursor: pointer; }
+.recent-mark .emo-inline { font-size: 18px; }
+.recent-mark small { display: block; }
+
 /* =================== Outdoors theme =================== */
 /* Fonts (hosted in fonts/, SIL Open Font License) */
 @font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format('woff2'); }
