@@ -119,41 +119,67 @@
       <button class="close" data-close="hunt-panel" aria-label="Close">×</button>
     </div>
 
-    <h3>Track</h3>
-    <div id="rec-idle">
-      <button id="rec-start" class="btn">● Start recording</button>
-      <p class="fine">Keep the app open with the screen on while recording. Phones pause GPS for web apps when the screen turns off or you switch apps.</p>
-    </div>
-    <div id="rec-live" hidden>
-      <div class="rec-stats" id="rec-stats"></div>
-      <div class="fine" id="rec-points"></div>
-      <button id="rec-stop" class="btn">■ Stop &amp; save track</button>
-    </div>
-
-    <h3>Mark a spot</h3>
-    <p class="fine" id="mark-where"></p>
-    <div id="hunt-type-grid"></div>
-
-    <h3 id="season-title">This season</h3>
-    <div id="season-summary" class="season-grid"></div>
-
-    <h3>Saved tracks</h3>
-    <ul id="track-list" class="list"></ul>
-
-    <h3>Marks</h3>
-    <div id="marker-summary" class="fine"></div>
-    <ul id="recent-marks" class="list"></ul>
-    <div id="owner-summary" class="fine"></div>
-    <button id="marks-show" class="btn secondary">Show all marks &amp; tracks</button>
-
-    <h3>Backup &amp; share</h3>
-    <div class="btn-row">
-      <button id="gpx-export" class="btn small secondary">Export GPX file</button>
-      <button id="gpx-import" class="btn small secondary">Import GPX file</button>
-    </div>
-    <input type="file" id="gpx-file" hidden>
-    <p class="fine">Marks and tracks are saved on this device only. Export a GPX file to back them up,
-      move them to your other device, or open them in other mapping apps.</p>
+    <details class="layer-group hunt-group" data-hgroup="track">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20c2-3 1-6 4-7.5s5 .5 6.5-2.5S14 4.5 19 4" fill="none" stroke="#b5541c" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.4 2"/><circle cx="4" cy="20" r="2" fill="#3f7f3a"/><path d="M17.4 2.6l3.6 1.2-2.2 3z" fill="#5b3a1e"/></svg></span>
+        <span class="lg-title">Track</span><span class="lg-val" id="hval-track"></span>
+      </summary>
+      <div id="rec-idle">
+        <button id="rec-start" class="btn">● Start recording</button>
+        <p class="fine">Keep the app open with the screen on while recording. Phones pause GPS for web apps when the screen turns off or you switch apps.</p>
+      </div>
+      <div id="rec-live" hidden>
+        <div class="rec-stats" id="rec-stats"></div>
+        <div class="fine" id="rec-points"></div>
+        <button id="rec-stop" class="btn">■ Stop &amp; save track</button>
+      </div>
+    </details>
+    <details class="layer-group hunt-group" data-hgroup="mark">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6.4-6.5-11a6.5 6.5 0 0 1 13 0c0 4.6-6.5 11-6.5 11z" fill="#b5541c" stroke="#5b3a1e" stroke-width="1"/><circle cx="12" cy="10.3" r="2.6" fill="#fffaf0"/></svg></span>
+        <span class="lg-title">Mark a spot</span><span class="lg-val" id="hval-mark"></span>
+      </summary>
+      <p class="fine sub" id="mark-where"></p>
+      <div id="hunt-type-grid"></div>
+    </details>
+    <details class="layer-group hunt-group" data-hgroup="season">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" fill="#fffaf0" stroke="#5b3a1e" stroke-width="1.3"/><path d="M3 9.5h18" stroke="#5b3a1e" stroke-width="1.3"/><path d="M7.5 3v4M16.5 3v4" stroke="#5b3a1e" stroke-width="1.6" stroke-linecap="round"/><path d="M7 15.5l3 2.5 6-6" fill="none" stroke="#b5541c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lg-title" id="season-title">This season</span><span class="lg-val" id="hval-season"></span>
+      </summary>
+      <p class="fine sub" id="season-years"></p>
+      <div id="season-summary" class="season-grid"></div>
+    </details>
+    <details class="layer-group hunt-group" data-hgroup="tracks">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5c3-2 6 1.5 9-.5s5-1.5 9 .5" fill="none" stroke="#d63af9" stroke-width="1.6" stroke-linecap="round"/><path d="M3 12c3-2 6 1.5 9-.5s5-1.5 9 .5" fill="none" stroke="#b5541c" stroke-width="1.6" stroke-linecap="round"/><path d="M3 17.5c3-2 6 1.5 9-.5s5-1.5 9 .5" fill="none" stroke="#6b4423" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="lg-title">Saved tracks</span><span class="lg-val" id="hval-tracks"></span>
+      </summary>
+      <ul id="track-list" class="list"></ul>
+    </details>
+    <details class="layer-group hunt-group" data-hgroup="marks">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 13s-4-4-4-6.8a4 4 0 0 1 8 0C12 9 8 13 8 13z" fill="#c9a227" stroke="#5b3a1e" stroke-width=".9"/><path d="M16 21s-4-4-4-6.8a4 4 0 0 1 8 0c0 2.8-4 6.8-4 6.8z" fill="#b5541c" stroke="#5b3a1e" stroke-width=".9"/><circle cx="8" cy="6.4" r="1.4" fill="#fffaf0"/><circle cx="16" cy="14.4" r="1.4" fill="#fffaf0"/></svg></span>
+        <span class="lg-title">Marks</span><span class="lg-val" id="hval-marks"></span>
+      </summary>
+      <div id="marker-summary" class="fine sub"></div>
+      <ul id="recent-marks" class="list"></ul>
+      <div id="owner-summary" class="fine"></div>
+      <button id="marks-show" class="btn secondary">Show all marks &amp; tracks</button>
+    </details>
+    <details class="layer-group hunt-group" data-hgroup="backup">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="7" fill="#efe2c4" stroke="#5b3a1e" stroke-width="1.2"/><path d="M8.5 11V3.5M8.5 11l-2.6-2.6M8.5 11l2.6-2.6" stroke="#3f7f3a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 3.5V11M15.5 3.5l-2.6 2.6M15.5 3.5l2.6 2.6" stroke="#b5541c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.5" cy="17.5" r="1" fill="#5b3a1e"/></svg></span>
+        <span class="lg-title">Backup &amp; share</span><span class="lg-val" id="hval-backup"></span>
+      </summary>
+      <div class="btn-row">
+        <button id="gpx-export" class="btn small secondary">Export GPX file</button>
+        <button id="gpx-import" class="btn small secondary">Import GPX file</button>
+      </div>
+      <input type="file" id="gpx-file" hidden>
+      <p class="fine">Marks and tracks are saved on this device only. Export a GPX file to back them up,
+        move them to your other device, or open them in other mapping apps.</p>
+    </details>
   </div>
 
   <!-- Offline maps panel -->

@@ -999,7 +999,7 @@ function updateLayerSummaries() {
   } catch (e) { /* called before everything is set up */ }
 }
 if (!settings.layerOpen) settings.layerOpen = {};
-document.querySelectorAll('details.layer-group').forEach(d => {
+document.querySelectorAll('details.layer-group[data-group]').forEach(d => {
   d.open = !!settings.layerOpen[d.dataset.group];
   d.addEventListener('toggle', () => { settings.layerOpen[d.dataset.group] = d.open; save(); });
 });

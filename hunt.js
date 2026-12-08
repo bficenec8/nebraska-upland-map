@@ -510,6 +510,7 @@ const Hunt = (() => {
     $('rec-pill').hidden = !on;
     $('rec-idle').hidden = on;
     $('rec-live').hidden = !on;
+    if ($('hval-track')) $('hval-track').textContent = on ? `● REC ${miles(rec.distance)}` : 'Not recording';
     if (on) {
       const stats = `${miles(rec.distance)} · ${duration(Date.now() - rec.start)}`;
       $('rec-pill').textContent = `● REC  ${stats}`;
@@ -702,6 +703,7 @@ const Hunt = (() => {
   // ---------------- Panel ----------------
   function render() {
     const { gps } = markPosition();
+    if ($('hval-mark')) $('hval-mark').textContent = gps ? 'At your GPS spot' : 'At map center';
     $('mark-where').textContent = gps
       ? 'Marks go at your GPS location.'
       : 'Marks go at the center of the map. Turn on location (◎) to mark where you stand. You can also long-press the map to mark any spot.';
@@ -738,7 +740,7 @@ const Hunt = (() => {
     const hours = sTracks.reduce((s, t) => s + ((t.end || t.start) - t.start), 0) / 3600000;
     const days = new Set(sTracks.map(t => new Date(t.start).toDateString())).size;
     const stat = (v, label) => `<div class="season-stat"><b>${v}</b><span>${label}</span></div>`;
-    $('season-title').textContent = `This season (${seasonYear}–${String(seasonYear + 1).slice(2)})`;
+    if ($('season-years')) $('season-years').textContent = `${seasonYear}–${String(seasonYear + 1).slice(2)} season (from Sept 1)`;
     $('season-summary').innerHTML =
       stat(days, days === 1 ? 'day out' : 'days out') +
       stat((sTracks.reduce((s, t) => s + t.distance, 0) / 1609.344).toFixed(1), 'miles walked') +
@@ -750,6 +752,12 @@ const Hunt = (() => {
       stat(sum('harvest'), 'birds taken') +
       stat(hours >= 0.25 ? (sTracks.flatMap(marksDuring).filter(m => m.type === 'rooster')
         .reduce((s, m) => s + (m.count || 1), 0) / hours).toFixed(1) : '—', 'roosters / hour hunted');
+
+    const hv = (k, t) => { if ($('hval-' + k)) $('hval-' + k).textContent = t; };
+    hv('season', `${days} day${days === 1 ? '' : 's'} · ${sum('rooster')} rooster${sum('rooster') === 1 ? '' : 's'}`);
+    hv('tracks', tracks.length ? `${tracks.length} hunt${tracks.length === 1 ? '' : 's'}` : 'None yet');
+    hv('marks', markers.length ? `${markers.length} mark${markers.length === 1 ? '' : 's'}` : 'None yet');
+    hv('backup', 'GPX');
 
     // Recent marks with their details; tap one to go to it.
     const recent = [...markers].sort((a, b) => b.time - a.time).slice(0, 12);
@@ -901,11 +909,17 @@ const Hunt = (() => {
   }
 
   // ---------------- Wire up UI ----------------
+  if (!settings.huntOpen) settings.huntOpen = { track: true, mark: true };
+  document.querySelectorAll('details.hunt-group').forEach(d => {
+    d.open = !!settings.huntOpen[d.dataset.hgroup];
+    d.addEventListener('toggle', () => { settings.huntOpen[d.dataset.hgroup] = d.open; save(); });
+  });
+  const openGroup = (k) => { const d = document.querySelector(`details.hunt-group[data-hgroup="${k}"]`); if (d) d.open = true; };
   $('hunt-type-grid').innerHTML = typeGrid('mark');
   $('hunt-type-grid').querySelectorAll('[data-mark]').forEach(b => { b.onclick = () => markHere(b.dataset.mark); });
   $('rec-start').onclick = startTrack;
   $('rec-stop').onclick = stopTrack;
-  $('rec-pill').onclick = () => { $('hunt-panel').hidden = false; render(); };
+  $('rec-pill').onclick = () => { $('hunt-panel').hidden = false; openGroup('track'); render(); };
   $('marks-show').onclick = () => {
     if (!settings.hunt) setVisible(true);
     if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 16 });
