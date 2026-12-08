@@ -7,52 +7,106 @@
 'use strict';
 
 const Hunt = (() => {
-  // Hand-drawn bird icons (side view, facing left).
+  // Hand-drawn bird icons (side view, facing left), 48 x 48 grid.
   const BIRD_SVG = {
-    // Ring-necked pheasant rooster: copper body, green head, red face, white neck ring, long barred tail.
-    rooster: `<svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M21 17 31 6.6l.8 1.1L23 19z" fill="#8a5a2b"/>
-      <path d="M23.2 17.4 31 7.4" stroke="#3b2a14" stroke-width=".7" stroke-dasharray="1 1.2"/>
-      <ellipse cx="16.5" cy="19" rx="7.5" ry="5.5" fill="#c0601f"/>
-      <path d="M14 17.2q5-2.6 9.4.8-4.4 3.2-9.4-.8z" fill="#8f4416"/>
-      <g fill="#5a2a0c"><circle cx="12.5" cy="20.5" r=".55"/><circle cx="15" cy="21.8" r=".55"/><circle cx="18" cy="22" r=".55"/><circle cx="20.6" cy="21" r=".55"/></g>
-      <path d="M10.5 16C9 13.5 8 12 8.3 9.5l3.1.1c.2 2.4 1.2 4 3.1 5.9z" fill="#2e6b52"/>
-      <path d="m9.7 14.1 3.7.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="9.3" cy="8.6" r="3.1" fill="#1d4f40"/>
-      <path d="m10.2 6 1.8-.9-.7 1.5z" fill="#1d4f40"/>
-      <ellipse cx="9" cy="8.7" rx="1.8" ry="1.35" fill="#d0021b"/>
-      <circle cx="8.8" cy="8.3" r=".5" fill="#111"/>
-      <path d="m6.3 8.6-1.8.8 1.9.3z" fill="#e8d9a8"/>
-      <path d="m15 24-.7 3.5m3.7-3.5.4 3.5" stroke="#777" stroke-width=".9" stroke-linecap="round"/>
+    // Ring-necked pheasant rooster: copper body with dark scallops, gray-blue rump, tan wing,
+    // iridescent green head with ear tufts, big red face wattle, white neck ring, long barred tail.
+    rooster: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M29 27C36 20 42 13 47 4.5l.9 1.6C43.5 14.5 37.5 22 31.5 29.5z" fill="#a8743a"/>
+      <g stroke="#3e2410" stroke-width="1.1" stroke-linecap="round"><path d="m31.5 25 1.8 1.8"/><path d="m34.4 22.1 1.8 1.7"/><path d="m37.2 19 1.7 1.6"/><path d="m39.9 15.9 1.6 1.4"/><path d="m42.4 12.6 1.4 1.2"/><path d="m44.6 9.4 1.2 1"/></g>
+      <path d="M33 25c4-4 8-8.5 10.5-12.5" stroke="#d9b07a" stroke-width=".6" fill="none"/>
+      <ellipse cx="29.5" cy="24.5" rx="4.6" ry="3.3" fill="#8b9ca6"/>
+      <path d="M10 27c0-7 7-10 15-9 6 .5 9 4 8 9-1 5-8 8-15 7-5-.5-8-3-8-7z" fill="#c4622a"/>
+      <ellipse cx="14" cy="28.5" rx="4.5" ry="4.2" fill="#a2491c" opacity=".55"/>
+      <path d="M19 21c5-2 10-1 12 3-4 1.3-9 1.2-12-3z" fill="#d49a55"/>
+      <path d="M21 22.4c2.5.8 5.5.9 8.2.5M22 23.8c2.2.6 4.6.7 6.6.3" stroke="#8a5424" stroke-width=".55" fill="none"/>
+      <g stroke="#4a2410" stroke-width=".85" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m13 25.5 1 1 1-1"/><path d="m16.5 26.5 1 1 1-1"/><path d="m20 27 1 1 1-1"/><path d="m23.5 27 1 1 1-1"/><path d="m27 26.5 1 1 1-1"/>
+        <path d="m14.5 29.5 1 1 1-1"/><path d="m18 30.5 1 1 1-1"/><path d="m21.5 31 1 1 1-1"/><path d="m25 30.5 1 1 1-1"/>
+        <path d="m19.5 33.2 1 .9 1-.9"/><path d="m23 32.8 1 .9 1-.9"/>
+      </g>
+      <path d="M11 24c-2-4-2.5-8-1.5-12l4.5.5c-.5 3.5.5 6.5 2.5 9.5z" fill="#245e52"/>
+      <path d="M10.4 14.5c-.3 2.6.2 5 1.4 7.4" stroke="#7a3f8f" stroke-width=".9" fill="none" opacity=".7"/>
+      <path d="M9.6 19.4c1.9 1 4.4 1.1 6.2.6" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <circle cx="11" cy="10.5" r="4.4" fill="#1d4a42"/>
+      <path d="m12.9 6.6 2.6-2.4-.3 3.1zM11.2 6.3l1.3-2.8.6 3z" fill="#1d4a42"/>
+      <path d="M8.3 8.1c2.3-1.3 4.8-.1 4.8 2.2 0 2.6-2.1 3.6-3.9 3-1.2-.6-1.8-3.1-.9-5.2z" fill="#d0021b"/>
+      <circle cx="10.4" cy="9.8" r=".85" fill="#111"/><circle cx="10.1" cy="9.5" r=".25" fill="#fff"/>
+      <path d="m7.2 10-2.9 1.2 3.1.6z" fill="#ead8a4"/>
+      <g stroke="#7d7466" stroke-width="1.1" stroke-linecap="round" fill="none">
+        <path d="m18 33.5-1 7.5m0 0-2.2 1m2.2-1 2 .8"/><path d="m22.5 33.8.6 7.2m0 0-2 1m2-1 2.1.7"/><path d="m17.3 37.5 1.2-.4"/>
+      </g>
     </svg>`,
-    // Hen pheasant: mottled tan all over, shorter tail.
-    hen: `<svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M21 17 29.6 9.8l.7 1.1L23 19z" fill="#9c7444"/>
-      <path d="M23.2 17.4 29.8 10.6" stroke="#5a3f1e" stroke-width=".7" stroke-dasharray="1 1.2"/>
-      <ellipse cx="16.5" cy="19" rx="7.5" ry="5.5" fill="#b8905c"/>
-      <path d="M10.5 16C9 13.5 8 12 8.3 9.5l3.1.1c.2 2.4 1.2 4 3.1 5.9z" fill="#a57c4a"/>
-      <circle cx="9.3" cy="8.6" r="3" fill="#a57c4a"/>
-      <g fill="#6b4a26"><circle cx="13" cy="18" r=".7"/><circle cx="16" cy="16.5" r=".7"/><circle cx="19" cy="18" r=".7"/>
-        <circle cx="15" cy="20.5" r=".7"/><circle cx="18" cy="21.5" r=".7"/><circle cx="21" cy="20" r=".7"/>
-        <circle cx="11" cy="13" r=".55"/><circle cx="9.8" cy="10.5" r=".5"/></g>
-      <circle cx="8.6" cy="8.2" r=".5" fill="#111"/>
-      <path d="m6.4 8.6-1.8.8 1.9.3z" fill="#d9c79a"/>
-      <path d="m15 24-.7 3.5m3.7-3.5.4 3.5" stroke="#777" stroke-width=".9" stroke-linecap="round"/>
+    // Hen pheasant: buff all over with dark arrowhead spots, pale face, shorter barred tail.
+    hen: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M29 27C35 21.5 39.5 16 43.5 9.5l.9 1.5C41 17.5 36.5 23.5 31.5 29.5z" fill="#a88257"/>
+      <g stroke="#4e3519" stroke-width="1.1" stroke-linecap="round"><path d="m31.4 25.2 1.7 1.6"/><path d="m34.1 22.3 1.6 1.5"/><path d="m36.7 19.2 1.5 1.4"/><path d="m39.2 16 1.4 1.2"/><path d="m41.5 12.8 1.2 1"/></g>
+      <path d="M10 27c0-7 7-10 15-9 6 .5 9 4 8 9-1 5-8 8-15 7-5-.5-8-3-8-7z" fill="#c9a26b"/>
+      <path d="M19 21c5-2 10-1 12 3-4 1.3-9 1.2-12-3z" fill="#b58c58"/>
+      <g fill="#5c3d1e">
+        <path d="m14 25 1.3 2 1.3-2-1.3.6z"/><path d="m18 24 1.3 2 1.3-2-1.3.6z"/><path d="m22 22.6 1.3 2 1.3-2-1.3.6z"/><path d="m26 22 1.3 2 1.3-2-1.3.6z"/>
+        <path d="m15.5 29 1.3 2 1.3-2-1.3.6z"/><path d="m19.5 28.3 1.3 2 1.3-2-1.3.6z"/><path d="m23.5 27.6 1.3 2 1.3-2-1.3.6z"/><path d="m27.5 26.5 1.3 2 1.3-2-1.3.6z"/>
+        <path d="m19 32 1.2 1.8 1.2-1.8-1.2.5z"/><path d="m23 31.4 1.2 1.8 1.2-1.8-1.2.5z"/>
+      </g>
+      <path d="M11 24c-2-4-2.5-8-1.5-12l4.5.5c-.5 3.5.5 6.5 2.5 9.5z" fill="#c09460"/>
+      <g fill="#6b4a26"><circle cx="11.5" cy="15" r=".6"/><circle cx="12.7" cy="18" r=".6"/><circle cx="11" cy="20.5" r=".55"/></g>
+      <circle cx="11" cy="10.5" r="4.2" fill="#c49a66"/>
+      <path d="M8 8.2c1.8-2 5.2-2.2 6.8-.2-2.2-.6-4.6-.6-6.8.2z" fill="#6b4a26"/>
+      <path d="M8.6 11.2c1.2.9 3 1 4.4.3" stroke="#e8d3ad" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <circle cx="10.4" cy="9.9" r=".85" fill="#111"/><circle cx="10.1" cy="9.6" r=".25" fill="#fff"/>
+      <path d="m7.2 10-2.9 1.2 3.1.6z" fill="#d8c39a"/>
+      <g stroke="#7d7466" stroke-width="1.1" stroke-linecap="round" fill="none">
+        <path d="m18 33.5-1 7.5m0 0-2.2 1m2.2-1 2 .8"/><path d="m22.5 33.8.6 7.2m0 0-2 1m2-1 2.1.7"/>
+      </g>
     </svg>`,
-    // Northern bobwhite (male): plump reddish-brown body, white eye stripe and throat, dark band.
-    covey: `<svg viewBox="0 0 32 32" aria-hidden="true">
-      <path d="m23.5 18 4.8-1.6-.5 3.1z" fill="#6b4a2f"/>
-      <ellipse cx="17" cy="19.5" rx="8.5" ry="6.5" fill="#9a5b34"/>
-      <path d="M18 15q5 0 7 4-4 1-7-1z" fill="#6f4426"/>
-      <path d="M12 19q1 1 2 0m1 2.6q1 1 2 0m1 .2q1 1 2 0m-6.5-4.6q1 1 2 0" stroke="#f3ead8" stroke-width=".8" fill="none"/>
-      <circle cx="10" cy="13" r="4.6" fill="#8a5232"/>
-      <path d="M5.8 11.6q4.2-4.6 8.8-.4-4.4-1-8.8.4z" fill="#3e2414"/>
-      <path d="M6 12.4q4-1.5 8.4.6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <path d="M6.2 14q3.8-1.2 7.8.7" stroke="#222" stroke-width="1.1" fill="none"/>
-      <path d="M6.6 14.9q2.3 3.1 5.6 1.3-2.6-1-5.6-1.3z" fill="#fff"/>
-      <circle cx="8.4" cy="13.5" r=".55" fill="#111"/>
-      <path d="m5.7 13.3-1.6.9 1.8.4z" fill="#333"/>
-      <path d="m15.5 25.6-.5 2.4m3.5-2.4.4 2.4" stroke="#777" stroke-width=".9" stroke-linecap="round"/>
+    // Northern bobwhite (male): plump rufous body with white-and-black flank scallops, mottled back,
+    // white eyebrow and throat, black eye line and collar, short gray tail.
+    covey: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="m36 26 8-2.6-.6 4.6-7 1.6z" fill="#7a6a5a"/>
+      <ellipse cx="25" cy="30" rx="13" ry="10" fill="#a2603a"/>
+      <path d="M24 21c6-1.6 12 .4 14 5-4 2-11 1.5-14-5z" fill="#6e4a2c"/>
+      <g stroke="#c9a27a" stroke-width=".7" fill="none"><path d="M27 23.4c3 .3 6 1.2 8.4 2.8"/><path d="M26.4 25c2.8.6 5.4 1.4 7.6 2.6"/></g>
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#2b1a10" stroke-width="2.2"><path d="M16.5 30.5q1.6 1.7 3.2 0"/><path d="M21 32.6q1.6 1.7 3.2 0"/><path d="M25.5 33.6q1.6 1.7 3.2 0"/><path d="M30 32.4q1.6 1.7 3.2 0"/><path d="M18.5 35q1.5 1.5 3 0"/><path d="M23 36.4q1.5 1.5 3 0"/><path d="M27.5 36.2q1.5 1.5 3 0"/></g>
+        <g stroke="#f4ede0" stroke-width="1.1"><path d="M16.5 30.5q1.6 1.7 3.2 0"/><path d="M21 32.6q1.6 1.7 3.2 0"/><path d="M25.5 33.6q1.6 1.7 3.2 0"/><path d="M30 32.4q1.6 1.7 3.2 0"/><path d="M18.5 35q1.5 1.5 3 0"/><path d="M23 36.4q1.5 1.5 3 0"/><path d="M27.5 36.2q1.5 1.5 3 0"/></g>
+      </g>
+      <circle cx="14" cy="19" r="6.8" fill="#9a5a34"/>
+      <path d="M7.6 17c2.5-5.5 9.5-6.6 13.3-2.1-4.2-1.8-8.6-1.4-13.3 2.1z" fill="#3a2214"/>
+      <path d="M16 11.5l2.6-2.3-.2 3.4z" fill="#3a2214"/>
+      <path d="M7.8 17.6c3.6-2.6 8.5-3 12.9-.3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M8.2 20c3.3-1.8 7.6-1.9 11.8.6" stroke="#1d130c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M8.8 21.4c1.6 3.8 5.2 4.9 8.8 3.2-2.8-1-5.6-2.2-8.8-3.2z" fill="#fff"/>
+      <path d="M9.2 25c2.9 1.6 6.4 1.6 9.6.2" stroke="#1d130c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <circle cx="11.6" cy="19.3" r=".9" fill="#000"/><circle cx="11.3" cy="19" r=".28" fill="#fff"/>
+      <path d="m7.6 19.4-2.4 1.1 2.6.8z" fill="#3b3b3b"/>
+      <g stroke="#7d7466" stroke-width="1.1" stroke-linecap="round" fill="none">
+        <path d="m22 39.5-.6 4m0 0-1.8.8m1.8-.8 1.7.6"/><path d="m27 39.6.5 4m0 0-1.7.8m1.7-.8 1.8.6"/>
+      </g>
+    </svg>`,
+    // Greater prairie-chicken (displaying male): barred brown body, short dark tail cocked up,
+    // long dark pinnae raised over the head, yellow-orange eye comb, inflated orange neck sac.
+    grouse: `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M35 27c3.5-4.5 7-7 10.5-7.2.3 3.5-2.5 7.3-7.8 9.6z" fill="#3e2a17"/>
+      <path d="M36.5 26.2c2.5-2.8 5.2-4.4 7.6-4.7M37.6 28c2.4-1.6 4.6-2.6 6.6-3" stroke="#a88a62" stroke-width=".6" fill="none"/>
+      <ellipse cx="25" cy="30.5" rx="13" ry="9.5" fill="#b9956a"/>
+      <g stroke="#4a3220" stroke-width="1.3" fill="none" stroke-linecap="round">
+        <path d="M14 27.5c2.5-.8 5-.8 7.5 0s5 .8 7.5 0 4.5-.8 6.5.2"/><path d="M13 31c2.6-.8 5.2-.8 7.8 0s5.2.8 7.8 0 4.8-.8 7 .2"/>
+        <path d="M15 34.5c2.4-.7 4.8-.7 7.2 0s4.8.7 7.2 0 4-.6 5.6.2"/><path d="M19 37.6c2-.5 4-.5 6 0s4 .5 6 0"/>
+        <path d="M18 24.4c2.4-.8 4.8-.8 7.2 0s4.8.8 7.2 0"/>
+      </g>
+      <path d="M22 22.5c5-1.6 10 .3 12 4-4 1-9 .5-12-4z" fill="#a07a50"/>
+      <path d="M12.5 27c-1.6-3.6-1.4-7.4.6-10.6l4.6 1.8c-1 2.6-.9 5.6.6 8.4z" fill="#b08a5c"/>
+      <ellipse cx="14.3" cy="23.8" rx="4.3" ry="3.9" fill="#f2892a"/>
+      <ellipse cx="13.2" cy="22.7" rx="1.5" ry="1.1" fill="#ffc78a" opacity=".85"/>
+      <circle cx="13" cy="15.5" r="4.7" fill="#a98458"/>
+      <path d="M15.6 14.6C17.2 10.2 19.6 7 23.4 4.4c.3.9 0 1.8-.6 2.4-2.3 2-4 4.6-5.1 8.4z" fill="#2e2012"/><path d="M13.8 13.6C14.8 9 17 5.6 20.6 2.8c.3.9.1 1.8-.4 2.4-2.1 2.4-3.6 5.2-4.4 8.9z" fill="#3c2a18"/><path d="M15.2 12.4c1-2.8 2.6-5.2 4.6-7" stroke="#6b5236" stroke-width=".5" fill="none"/>
+      
+      <path d="M9.4 12.6c1.4-1.7 3.6-2.1 5.4-1.1" stroke="#f6b51c" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M9 15.6c1.6.8 3.6.9 5.4.2" stroke="#3c2a18" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <circle cx="11.5" cy="14.4" r=".85" fill="#111"/><circle cx="11.2" cy="14.1" r=".25" fill="#fff"/>
+      <path d="m8.6 15-2.4 1 2.6.8z" fill="#4a4036"/>
+      <g stroke="#cdb18a" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="m22 39.2-.4 3.6"/><path d="m27 39.4.4 3.6"/></g>
+      <g stroke="#7d7466" stroke-width="1" stroke-linecap="round" fill="none"><path d="m21.6 42.8-1.8.8m1.8-.8 1.7.6"/><path d="m27.4 43-1.7.8m1.7-.8 1.8.6"/></g>
     </svg>`,
   };
 
@@ -60,7 +114,7 @@ const Hunt = (() => {
     rooster: { label: 'Rooster flush',    svg: BIRD_SVG.rooster, color: '#b5541c' },
     hen:     { label: 'Hen flush',        svg: BIRD_SVG.hen,     color: '#c9a227' },
     covey:   { label: 'Quail covey',      svg: BIRD_SVG.covey,   color: '#6b4f2a' },
-    grouse:  { label: 'Grouse / chicken', emoji: '🪶', color: '#7a6a3a' },
+    grouse:  { label: 'Grouse / chicken', svg: BIRD_SVG.grouse, color: '#7a6a3a' },
     harvest: { label: 'Bird harvested',   emoji: '🎯', color: '#2e8b3a' },
     truck:   { label: 'Truck / parking',  emoji: '🛻', color: '#1a73e8' },
     cover:   { label: 'Good cover',       emoji: '🌾', color: '#8a9a2a' },
