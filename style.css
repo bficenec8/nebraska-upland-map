@@ -211,3 +211,73 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 /* Leaflet tweaks */
 .leaflet-control-attribution { font-size: 10px; }
 .leaflet-bottom.leaflet-left { margin-bottom: var(--safe-bottom); }
+
+/* =================== Outdoors theme =================== */
+/* Fonts (hosted in fonts/, SIL Open Font License) */
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/barlow-700.woff2) format('woff2'); }
+@font-face { font-family: 'Bitter'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/bitter-600.woff2) format('woff2'); }
+@font-face { font-family: 'Bitter'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bitter-700.woff2) format('woff2'); }
+
+:root {
+  --bg: #f6eedf;
+  --card: #fffaf0;
+  --ink: #2b2216;
+  --muted: #6d5f4b;
+  --line: #ddcfb6;
+  --edge: #d6c29c;
+  --wood: url(img/wood.svg);
+  --grass: url(img/grass.svg);
+  --font-head: 'Bitter', Georgia, 'Times New Roman', serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+html, body, .leaflet-container { font-family: var(--font-body); }
+button, input, select, textarea { font-family: inherit; }
+
+/* Wood-grain menus with tall grass along the bottom edge */
+.panel {
+  background: var(--grass) left bottom / 160px 34px repeat-x, var(--wood) 0 0 / 480px 480px, var(--bg);
+  border: 1px solid var(--edge);
+  padding-bottom: 46px;
+}
+.panel h2 {
+  font-family: var(--font-head); font-weight: 700; font-size: 21px; color: #3b2f1e;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel h2::before {               /* rooster tail feather beside each menu title */
+  content: ''; flex: none; width: 28px; height: 28px;
+  background: url(img/feather.svg) center / contain no-repeat;
+}
+.panel h3 {
+  font-family: var(--font-head); font-weight: 600; letter-spacing: .06em; color: #7a5a2e;
+  border-bottom: 1px dashed #cdb894; padding-bottom: 3px;
+}
+
+/* Bottom info sheet */
+#sheet {
+  background: var(--grass) left bottom / 160px 34px repeat-x, var(--wood) 0 0 / 480px 480px, var(--bg);
+  border-top: 1px solid var(--edge);
+  padding-bottom: calc(44px + var(--safe-bottom));
+}
+@media (min-width: 800px) { #sheet { border: 1px solid var(--edge); } }
+.sheet-head { background: var(--wood) 0 0 / 480px 480px, var(--bg); }
+.card h4, .headline { font-family: var(--font-head); }
+.card h4 { font-weight: 700; color: #3b2f1e; }
+.card .kind { letter-spacing: .07em; }
+.parcel-habitat, .crop-details, .owner-box, .legend-scroll { background: var(--card); }
+.card .note { background: rgba(255, 244, 222, .85); }
+
+/* Search bar, floating buttons, results */
+#search { background: var(--wood) 0 0 / 480px 480px, var(--card); border: 1px solid var(--edge); font-family: var(--font-body); }
+#search-results { background: var(--wood) 0 0 / 480px 480px, var(--bg); border: 1px solid var(--edge); }
+.fab { background: var(--wood) 0 0 / 480px 480px, var(--card); border: 1px solid var(--edge); }
+.fab svg { fill: #3b2f1e; }
+
+/* Buttons and toggles */
+.btn { font-family: var(--font-body); font-weight: 700; letter-spacing: .02em; }
+.btn.secondary { background: #e8dcc4; }
+.seg button { background: rgba(255, 250, 240, .7); font-weight: 500; }
+.type-btn { background: rgba(255, 250, 240, .85); }
+.text { background: var(--card); }

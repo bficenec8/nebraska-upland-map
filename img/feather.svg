@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Rooster pheasant tail feather: long, tapered, buff-copper with dark cross bars. -->
+  <defs>
+    <clipPath id="vane"><path d="M8 58 C14 44 26 26 46 10 C50 7 55 5 58 4 C57 8 54 13 50 17 C34 33 22 47 12 59 Z"/></clipPath>
+  </defs>
+  <path d="M8 58 C14 44 26 26 46 10 C50 7 55 5 58 4 C57 8 54 13 50 17 C34 33 22 47 12 59 Z" fill="#c9a065"/>
+  <g clip-path="url(#vane)" stroke="#5a3617" stroke-width="2.6" stroke-linecap="round">
+    <path d="M10 49 L20 56"/><path d="M16 42 L26 49"/><path d="M22 35 L32 42"/><path d="M28 29 L38 35"/>
+    <path d="M34 23 L44 29"/><path d="M40 17 L50 22"/><path d="M46 12 L55 16"/>
+  </g>
+  <path d="M6 61 C18 42 34 24 57 5" fill="none" stroke="#6b4423" stroke-width="1.2" stroke-linecap="round"/>
+</svg>
