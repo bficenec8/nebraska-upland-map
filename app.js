@@ -960,14 +960,17 @@ for (const def of ACCESS_LAYERS) {
   row.querySelector('input').onchange = (e) => {
     settings.overlays[def.id] = e.target.checked; save();
     setOnMap(def.layer, e.target.checked);
+    updateLayerSummaries();
   };
   $('overlay-list').appendChild(row);
 }
 
 $('upland-only').checked = settings.uplandOnly;
+updateLayerSummaries();
 $('upland-only').onchange = (e) => {
   settings.uplandOnly = e.target.checked; save();
   refreshAccessLayers();
+  updateLayerSummaries();
   toast(settings.uplandOnly ? 'Upland focus on' : 'Showing all access areas');
 };
 
@@ -990,6 +993,9 @@ function updateLayerSummaries() {
     set('val-habitat', settings.habitat ? 'On' : 'Off');
     const lcBtn = document.querySelector(`#landcover-list button[data-key="${settings.landcover}"]`);
     set('val-landcover', settings.landcover === 'off' ? 'Off' : (lcBtn ? lcBtn.textContent : ''));
+    const on = ACCESS_LAYERS.filter(d => settings.overlays[d.id]).length;
+    set('val-access', (on === 0 ? 'Off' : on === ACCESS_LAYERS.length ? `All ${on} on` : `${on} of ${ACCESS_LAYERS.length} on`)
+      + (settings.uplandOnly && on ? ' · upland' : ''));
   } catch (e) { /* called before everything is set up */ }
 }
 if (!settings.layerOpen) settings.layerOpen = {};

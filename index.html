@@ -87,9 +87,15 @@
       <label class="row slider-row">Opacity <input type="range" id="landcover-opacity" min="20" max="100" step="5"></label>
       <div id="landcover-legend"></div>
     </details>
-    <h3>Public access (2026–27 Atlas)</h3>
-    <div id="overlay-list"></div>
-    <label class="row"><input type="checkbox" id="upland-only"> Upland focus <small>(hide areas whose species list has no upland birds, and turkey-only walk-in)</small></label>
+    <details class="layer-group" data-group="access">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 20.5h20" stroke="#6b4423" stroke-width="1.4" stroke-linecap="round"/><g fill="#8a5a30"><rect x="3" y="7" width="2.4" height="13.5"/><rect x="18.6" y="7" width="2.4" height="13.5"/></g><g stroke="#8a5a30" stroke-width="1.6"><path d="M5.4 10h3.2M5.4 15h3.2M15.4 10h3.2M15.4 15h3.2"/></g><path d="M8.6 9.2l5.2-3.6v10.2l-5.2 3.4z" fill="#f2c94c" stroke="#8a6a1e" stroke-width=".8" stroke-linejoin="round"/><path d="M9.6 12.4l3.2-2.2M9.6 15.4l3.2-2.2" stroke="#8a6a1e" stroke-width=".7"/><circle cx="12" cy="3.6" r="1.6" fill="#3f7f3a"/></svg></span>
+        <span class="lg-title">Public access</span><span class="lg-val" id="val-access"></span>
+      </summary>
+      <p class="fine sub">Nebraska Game &amp; Parks 2026–27 Public Access Atlas</p>
+      <div id="overlay-list"></div>
+      <label class="row"><input type="checkbox" id="upland-only"> Upland focus <small>(hide areas whose species list has no upland birds, and turkey-only walk-in)</small></label>
+    </details>
     <h3>My hunt log</h3>
     <label class="row"><input type="checkbox" id="hunt-on" checked> Marks &amp; tracks</label>
     <h3>Land parcels</h3>
