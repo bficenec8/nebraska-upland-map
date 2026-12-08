@@ -520,6 +520,43 @@ const LANDCOVER = {
     }),
   },
 };
+// ------------------------------------------------------------------
+// Pheasant habitat (model): Jorgensen et al. 2014 habitat suitability model,
+// the basis of the Berggren Plan priority areas, re-computed statewide from the
+// USDA Cropland Data Layer by tools/make_habitat_model.py. Statewide quintiles.
+// ------------------------------------------------------------------
+const HABITAT_CLASSES = {
+  5: ['Very high', 'fde725', 'h'], 4: ['High', '8cc63f', 'h'], 3: ['Moderate', '2a9d8f', 'h'],
+  2: ['Low', '3b6e8f', 'h'], 1: ['Very low', '3b2a63', 'h'],
+};
+const HABITAT = {
+  tiles: 'tiles/habitat/{z}/{x}/{y}.png', classes: HABITAT_CLASSES, groups: { h: 'Predicted pheasant habitat' },
+  tapLabel: 'Pheasant habitat (model)', bounds: NE_BOUNDS_GAP,
+  layer: L.tileLayer('tiles/habitat/{z}/{x}/{y}.png', {
+    pane: 'habitat', minZoom: 6, maxNativeZoom: 12, maxZoom: 19, bounds: NE_BOUNDS_GAP, errorTileUrl: BLANK_TILE,
+    attribution: 'Pheasant habitat: estimate from Jorgensen et al. 2014 model (UNL / NGPC) with USDA CDL',
+  }),
+};
+map.createPane('habitat'); map.getPane('habitat').style.zIndex = 260; map.getPane('habitat').style.pointerEvents = 'none';
+if (settings.habitatOpacity == null) settings.habitatOpacity = 55;
+let habitatMeta = null;
+fetch('data/habitat_meta.json').then(r => r.json()).then(m => { habitatMeta = m; renderHabitatLegend(); }).catch(() => {});
+
+function updateHabitat() {
+  HABITAT.layer.setOpacity(settings.habitatOpacity / 100);
+  setOnMap(HABITAT.layer, !!settings.habitat);
+  if ($('habitat-extra')) $('habitat-extra').hidden = !settings.habitat;
+}
+function renderHabitatLegend() {
+  const el = $('habitat-legend');
+  if (!el) return;
+  el.innerHTML = Object.values(HABITAT_CLASSES)
+    .map(([name, hex]) => `<div class="legend-row"><span class="legend-sw" style="background:#${hex}"></span>${esc(name)}</div>`).join('') +
+    `<p class="fine">Estimated with the Jorgensen et al. (2014) pheasant habitat model, the science behind the Berggren Plan priority areas, run on USDA ${habitatMeta ? habitatMeta.year : ''} crop data.
+     It rates the surrounding landscape (grass and wetlands within ~½ mile; crops, wheat and trees within ~3 miles), not one field.
+     Classes are statewide fifths. CRP can't be told apart from other grass, so CRP-rich areas may rate a bit low. Not an official Game & Parks map.</p>`;
+}
+
 if (!LANDCOVER[settings.landcover]) settings.landcover = 'off';
 if (!settings.landcoverOpacity) settings.landcoverOpacity = 60;
 
@@ -720,7 +757,7 @@ async function fillCropCover(el, parcel) {
 // pixel; same-origin, works offline when cached). Returns { name, hex, label } or null.
 const landuseTileCache = new Map();
 async function landuseAt(latlng, key = settings.landcover) {
-  const d = LANDCOVER[key];
+  const d = typeof key === 'object' ? key : LANDCOVER[key];
   if (d && d.usda) {
     // USDA crop map: ask the image service for the pixel value at this point.
     if (!navigator.onLine) return null;
@@ -823,6 +860,13 @@ for (const [key, d] of Object.entries(LANDCOVER)) {
   };
   $('landcover-list').appendChild(btn);
 }
+$('habitat-on').checked = !!settings.habitat;
+$('habitat-on').onchange = (e) => { settings.habitat = e.target.checked; save(); updateHabitat(); };
+$('habitat-opacity').value = settings.habitatOpacity;
+$('habitat-opacity').oninput = (e) => { settings.habitatOpacity = +e.target.value; save(); updateHabitat(); };
+renderHabitatLegend();
+updateHabitat();
+
 cdlInfo().catch(() => {}); // learn the newest USDA year (relabels the button, fills the year picker)
 fillCdlYearPicker(); applyCdlYear(); // until the service answers, assume the default newest year
 $('cdl-year').onchange = (e) => {
@@ -900,6 +944,15 @@ function dl(rows) {
   return items ? `<dl>${items}</dl>` : '';
 }
 
+// Berggren Plan for Pheasants priority areas, as tagged on Game & Parks' walk-in tracts.
+// FOP = "Focus on Pheasants" area, POA = "Pheasant Opportunity Area".
+function berggrenAreaName(p) {
+  if (p.BerggrenPlan !== 'Yes' || blank(p.FocusArea) || p.FocusArea === 'Not_Applicable') return '';
+  return String(p.FocusArea)
+    .replace(/_FOP$/, ' Focus on Pheasants').replace(/_POA$/, ' Pheasant Opportunity Area')
+    .replace(/_/g, ' ');
+}
+
 const CARDS = {
   ngpc(p, def) {
     const type = NGPC_AREA_TYPES[(p.AreaType || '').trim()] || p.AreaType;
@@ -929,9 +982,11 @@ const CARDS = {
     if (turkey) note = '<div class="note warn">Open for the <b>spring turkey season only</b>. Not open for upland hunting.</div>';
     else if (deer) note = '<div class="note warn">Closed during the nine-day November rifle deer season.</div>' + note;
     else if (special) note = '<div class="note warn">Special regulations apply to this tract. Check the Atlas before you hunt.</div>';
+    const berggren = berggrenAreaName(p);
     return `<div class="card" style="--c:${turkey ? '#888' : def.color}">
       <div class="kind">Open Fields &amp; Waters · walk-in</div>
       <h4>${esc(prog.replace(/^OFW\s*/, ''))}</h4>
+      ${berggren ? `<div class="berggren-tag">🐓 Berggren Plan priority area: <b>${esc(berggren)}</b></div>` : ''}
       ${dl([
         ['Acres', acres(p.ContractLandAcres || p.ContractAcres)],
         ['County', esc(p.County)],
@@ -1105,9 +1160,10 @@ async function identify(latlng) {
     if (y > window.innerHeight * 0.4) map.panBy([0, y - target]);
   }
 
-  const [access, parcel, landuse] = await Promise.all([
+  const [access, parcel, landuse, habitat] = await Promise.all([
     accessAt(latlng), parcelAt(latlng),
     landuseAt(latlng),
+    landuseAt(latlng, HABITAT), // pheasant habitat model rating, shown on every tap
   ]);
   if (seq !== identifySeq) return; // a newer tap happened
 
@@ -1142,10 +1198,9 @@ async function identify(latlng) {
     else if (owner.status === 'no') head = '<div class="headline">⛔ Private land: permission denied (from your owner notes)</div>';
   }
 
-  const landuseHtml = landuse
-    ? `<div class="landuse-line"><span class="legend-sw" style="background:#${landuse.hex}"></span>
-        ${esc(landuse.label)}: <b>${esc(landuse.name)}</b></div>`
-    : '';
+  const landuseHtml = [habitat, landuse].filter(Boolean).map(l =>
+    `<div class="landuse-line"><span class="legend-sw" style="background:#${l.hex}"></span>
+        ${esc(l.label)}: <b>${esc(l.name)}</b></div>`).join('');
 
   showSheet(head + landuseHtml + accessHtml + parcelHtml);
 
@@ -1300,7 +1355,7 @@ let downloadCtrl = null;
 
 function selectedSources() {
   return [$('dl-usgs').checked && 'usgs', $('dl-topo').checked && 'topo',
-    $('dl-landuse').checked && 'landuse', $('dl-gap').checked && 'gap'].filter(Boolean);
+    $('dl-landuse').checked && 'landuse', $('dl-gap').checked && 'gap', $('dl-habitat').checked && 'habitat'].filter(Boolean);
 }
 const selectedMaxZoom = () => ($('dl-low').checked ? 15 : 16);
 function viewBounds() {
@@ -1325,7 +1380,7 @@ function updateEstimate() {
     btn.disabled = false;
   }
 }
-['dl-usgs', 'dl-topo', 'dl-landuse', 'dl-gap', 'dl-low'].forEach(id => $(id).addEventListener('change', updateEstimate));
+['dl-usgs', 'dl-topo', 'dl-landuse', 'dl-gap', 'dl-habitat', 'dl-low'].forEach(id => $(id).addEventListener('change', updateEstimate));
 map.on('moveend', updateEstimate);
 
 function onOfflinePanelToggle() {
@@ -1348,7 +1403,7 @@ async function renderOfflinePanel() {
   ul.innerHTML = savedAreas.length ? '' : '<li class="fine">No saved areas yet.</li>';
   for (const a of savedAreas) {
     const li = document.createElement('li');
-    const maps = a.sources.map(s => ({ usgs: 'imagery', topo: 'topo', landuse: 'land use', gap: 'GAP' }[s] || s)).join(' + ');
+    const maps = a.sources.map(s => ({ usgs: 'imagery', topo: 'topo', landuse: 'land use', gap: 'GAP', habitat: 'habitat' }[s] || s)).join(' + ');
     const warn = [a.failedTiles ? `${a.failedTiles} tiles missing` : '', a.parcelError ? 'parcels not saved' : '']
       .filter(Boolean).join(', ');
     li.innerHTML = `<div><b>${esc(a.name)}</b><small>${fmtDate(a.savedAt)} · ${maps} · ${a.parcelCount.toLocaleString()} parcels

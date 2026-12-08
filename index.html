@@ -53,6 +53,12 @@
     <div id="lidar-list" class="seg"></div>
     <label class="row"><input type="checkbox" id="relief-on"> <span>Lidar shaded relief<br><small>Shows draws, terraces, banks and ditches</small></span></label>
     <p class="fine">Drawn from USGS lidar elevation. They take 10–20 seconds to load, need a signal, and appear when you zoom in.</p>
+    <h3>Pheasant habitat (model)</h3>
+    <label class="row"><input type="checkbox" id="habitat-on"> <span>Predicted pheasant habitat<br><small>Where the landscape favors pheasants</small></span></label>
+    <div id="habitat-extra" hidden>
+      <label class="row slider-row">Opacity <input type="range" id="habitat-opacity" min="20" max="100" step="5"></label>
+      <div id="habitat-legend"></div>
+    </div>
     <h3>Land use &amp; cover</h3>
     <div id="landcover-list" class="seg"></div>
     <label class="row slider-row" id="cdl-year-row" hidden>USDA year <select id="cdl-year" class="text year-select"></select></label>
@@ -131,6 +137,7 @@
     <label class="row"><input type="checkbox" id="dl-topo"> USGS topo map</label>
     <label class="row"><input type="checkbox" id="dl-landuse"> UNL 2005 land use</label>
     <label class="row"><input type="checkbox" id="dl-gap"> GAP land cover (1990s)</label>
+    <label class="row"><input type="checkbox" id="dl-habitat"> Pheasant habitat (model)</label>
     <label class="row"><input type="checkbox" id="dl-low"> <span>Smaller download<br><small>A bit less detail zoomed all the way in</small></span></label>
     <input id="dl-name" class="text" type="text" placeholder="Name, e.g. Sandhills trip" maxlength="60">
     <div id="dl-estimate" class="fine"></div>

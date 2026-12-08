@@ -17,9 +17,10 @@ const Offline = (() => {
     // UNL 2005 land use tiles hosted with the app (only exist up to zoom 12, only inside Nebraska)
     landuse: new URL('tiles/landuse2005/{z}/{x}/{y}.png', location.href).href,
     gap: new URL('tiles/gap/{z}/{x}/{y}.png', location.href).href,
+    habitat: new URL('tiles/habitat/{z}/{x}/{y}.png', location.href).href,
   };
-  const SOURCE_MAX_ZOOM = { landuse: 12, gap: 12 };
-  const isHostedTile = (url) => url.includes('/tiles/landuse2005/') || url.includes('/tiles/gap/');
+  const SOURCE_MAX_ZOOM = { landuse: 12, gap: 12, habitat: 12 };
+  const isHostedTile = (url) => /\/tiles\/(landuse2005|gap|habitat)\//.test(url);
   const maxZoomFor = (src, z) => Math.min(z, SOURCE_MAX_ZOOM[src] || 99);
   const AREA_MIN_ZOOM = 10;
   const OVERVIEW_ZOOMS = [6, 9];

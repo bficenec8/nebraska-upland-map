@@ -8,6 +8,13 @@ access in Nebraska and identifying land parcels.
 - **Lidar** (USGS 3DEP 1 m elevation): 2 / 5 / 10 ft contours and
   multidirectional shaded relief, drawn on demand by the USGS server
   (10–20 s per view, online only)
+- **Pheasant habitat (model)**: the Jorgensen et al. (2014) pheasant habitat
+  suitability model (basis of the Berggren Plan priority areas), re-computed
+  statewide from the USDA Cropland Data Layer with the equation from UNL's
+  Pheasant Habitat Simulator (`tools/make_habitat_model.py`, tiles in
+  `tiles/habitat`). Five statewide classes; rating shown on every tap; can be
+  saved offline. CRP can't be separated from other grass. Walk-in cards also
+  show the tract's Berggren Plan priority area.
 - **Land use & cover**: UNL CALMIT / NE DNR 2005 Nebraska Land Use (25 classes,
   irrigated vs. dryland; converted to tiles in `tiles/landuse2005`, tap to
   identify, can be saved offline), Nebraska GAP land cover (UNL CALMIT,

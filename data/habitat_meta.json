@@ -1,0 +1,32 @@
+{
+ "year": 2025,
+ "breaks": [
+  4.286845684051514,
+  8.954899597167968,
+  12.383150100708008,
+  15.785575866699219
+ ],
+ "classes": {
+  "1": {
+   "label": "Very low",
+   "color": "3b2a63"
+  },
+  "2": {
+   "label": "Low",
+   "color": "3b6e8f"
+  },
+  "3": {
+   "label": "Moderate",
+   "color": "2a9d8f"
+  },
+  "4": {
+   "label": "High",
+   "color": "8cc63f"
+  },
+  "5": {
+   "label": "Very high",
+   "color": "fde725"
+  }
+ },
+ "model": "Jorgensen et al. 2014 via UNL Pheasant Habitat Simulator; CRP not separable (set to 0)"
+}
