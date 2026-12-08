@@ -212,6 +212,23 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .leaflet-control-attribution { font-size: 10px; }
 .leaflet-bottom.leaflet-left { margin-bottom: var(--safe-bottom); }
 
+/* Layers menu dropdowns */
+.layer-group { border-bottom: 1px dashed #cdb894; padding: 2px 0 8px; margin-top: 6px; }
+.layer-group > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; padding: 8px 2px; user-select: none;
+}
+.layer-group > summary::-webkit-details-marker { display: none; }
+.layer-group > summary::after { content: '▾'; color: #7a5a2e; font-size: 15px; transition: transform .15s; }
+.layer-group[open] > summary::after { transform: rotate(180deg); }
+.lg-icon { flex: none; width: 26px; height: 26px; display: grid; place-items: center; background: #fffaf0;
+  border: 1px solid #cdb894; box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 3px #e6d6b6; }
+.lg-icon svg { width: 20px; height: 20px; display: block; }
+.lg-title { font-family: var(--font-head, inherit); font-weight: 600; font-size: 14px; letter-spacing: .05em;
+  text-transform: uppercase; color: #7a5a2e; }
+.lg-val { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.layer-group[open] > summary .lg-val { opacity: .6; }
+.layer-group .fine.sub { margin: 0 0 6px; }
+
 /* Hunt log details */
 .count-row { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 2px 0 10px; }
 .count-row span { flex: 1; color: var(--muted); }

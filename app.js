@@ -243,6 +243,7 @@ function setBasemap(key) {
   settings.basemap = key; save();
   document.querySelectorAll('#basemap-list button').forEach(b => b.classList.toggle('on', b.dataset.key === key));
   for (const l of [onlineParcels, localParcels]) if (l) l.setStyle(parcelStyle());
+  updateLayerSummaries();
 }
 
 // When there's no signal, switch to a base map that can be saved offline.
@@ -407,6 +408,7 @@ function updateLidar() {
   if (wantRelief && !reliefLayer) reliefLayer = elevLayer('Hillshade Multidirectional', 'relief', 0.7);
   setOnMap(reliefLayer, wantRelief);
   updateLidarIndicator();
+  updateLayerSummaries();
 }
 map.on('zoomend', updateLidar);
 
@@ -546,6 +548,7 @@ function updateHabitat() {
   HABITAT.layer.setOpacity(settings.habitatOpacity / 100);
   setOnMap(HABITAT.layer, !!settings.habitat);
   if ($('habitat-extra')) $('habitat-extra').hidden = !settings.habitat;
+  updateLayerSummaries();
 }
 function renderHabitatLegend() {
   const el = $('habitat-legend');
@@ -591,6 +594,7 @@ async function ensureVectorLayer(d) {
 
 async function updateLandcover() {
   renderLandcoverLegend();
+  updateLayerSummaries();
   if ($('cdl-year-row')) $('cdl-year-row').hidden = settings.landcover !== 'cdl';
   for (const [key, d] of Object.entries(LANDCOVER)) {
     const want = key === settings.landcover;
@@ -660,6 +664,7 @@ function applyCdlYear() {
   const btn = document.querySelector('#landcover-list button[data-key="cdl"]');
   if (btn) btn.textContent = `USDA ${y}`;
   if ($('cdl-year')) $('cdl-year').value = y;
+  updateLayerSummaries();
   if (settings.landcover === 'cdl') renderLandcoverLegend();
 }
 
@@ -972,6 +977,26 @@ $('parcels-on').onchange = (e) => {
   updateParcelLayer();
   if (e.target.checked && map.getZoom() < PARCEL_MIN_ZOOM) toast('Zoom in closer to see parcel lines');
 };
+
+// ------------------------------------------------------------------
+// Layers menu dropdowns: show the current setting on each header, remember open/closed.
+// ------------------------------------------------------------------
+function updateLayerSummaries() {
+  try {
+    const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+    set('val-basemap', (BASEMAPS[settings.basemap] || {}).label ? BASEMAPS[settings.basemap].label.replace(' ⤓', '') : '');
+    const li = LIDAR[settings.lidar] || LIDAR.off;
+    set('val-lidar', settings.lidar === 'off' ? (settings.relief ? 'Relief only' : 'Off') : `${li.label}${settings.relief ? ' + relief' : ''}`);
+    set('val-habitat', settings.habitat ? 'On' : 'Off');
+    const lcBtn = document.querySelector(`#landcover-list button[data-key="${settings.landcover}"]`);
+    set('val-landcover', settings.landcover === 'off' ? 'Off' : (lcBtn ? lcBtn.textContent : ''));
+  } catch (e) { /* called before everything is set up */ }
+}
+if (!settings.layerOpen) settings.layerOpen = {};
+document.querySelectorAll('details.layer-group').forEach(d => {
+  d.open = !!settings.layerOpen[d.dataset.group];
+  d.addEventListener('toggle', () => { settings.layerOpen[d.dataset.group] = d.open; save(); });
+});
 
 function openPanel(id) {
   for (const p of ['layers-panel', 'offline-panel', 'hunt-panel']) if (p !== id) $(p).hidden = true;

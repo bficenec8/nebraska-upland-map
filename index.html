@@ -48,24 +48,45 @@
       <h2>Map layers</h2>
       <button class="close" data-close="layers-panel" aria-label="Close">×</button>
     </div>
-    <h3>Base map</h3>
-    <div id="basemap-list" class="seg"></div>
-    <p class="fine">⤓ = can be saved for use with no signal (Offline maps button).</p>
-    <h3>Lidar contours (USGS, 1 m)</h3>
-    <div id="lidar-list" class="seg"></div>
-    <label class="row"><input type="checkbox" id="relief-on"> <span>Lidar shaded relief<br><small>Shows draws, terraces, banks and ditches</small></span></label>
-    <p class="fine">Drawn from USGS lidar elevation. They take 10–20 seconds to load, need a signal, and appear when you zoom in.</p>
-    <h3>Pheasant habitat (model)</h3>
-    <label class="row"><input type="checkbox" id="habitat-on"> <span>Predicted pheasant habitat<br><small>Where the landscape favors pheasants</small></span></label>
-    <div id="habitat-extra" hidden>
-      <label class="row slider-row">Opacity <input type="range" id="habitat-opacity" min="20" max="100" step="5"></label>
-      <div id="habitat-legend"></div>
-    </div>
-    <h3>Land use &amp; cover</h3>
-    <div id="landcover-list" class="seg"></div>
-    <label class="row slider-row" id="cdl-year-row" hidden>USDA year <select id="cdl-year" class="text year-select"></select></label>
-    <label class="row slider-row">Opacity <input type="range" id="landcover-opacity" min="20" max="100" step="5"></label>
-    <div id="landcover-legend"></div>
+    <details class="layer-group" data-group="basemap">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.2 6 2.2 6-2.2v13.4l-6 2.2-6-2.2-6 2.2z" fill="#efe2c4" stroke="#5b3a1e" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 4.3v13.4M15 6.5v13.4" stroke="#5b3a1e" stroke-width="1.1"/><path d="M4.4 13.6c1.6-1.2 2.8.6 4.6-.4s2.8-1.8 4.8-.8 3 .8 5.4-.4" stroke="#3f7f3a" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="17.6" cy="9.4" r="1.3" fill="#b5541c"/></svg></span>
+        <span class="lg-title">Base map</span><span class="lg-val" id="val-basemap"></span>
+      </summary>
+      <div id="basemap-list" class="seg"></div>
+      <p class="fine">⤓ = can be saved for use with no signal (Offline maps button).</p>
+    </details>
+    <details class="layer-group" data-group="lidar">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="#6b4423" stroke-width="1.3"><path d="M2.5 12c0-5 4.6-8.6 9.8-8.4 5.4.2 9.4 3.8 9.2 8.6-.2 4.9-4.6 8.4-9.8 8.2C6.4 20.2 2.5 16.8 2.5 12z"/><path d="M5.6 12.2c0-3.4 3-5.8 6.6-5.6 3.7.2 6.2 2.6 6 5.8-.2 3.2-3.1 5.3-6.6 5.2-3.4-.1-6-2.2-6-5.4z"/><path d="M8.8 12.3c0-1.9 1.6-3.1 3.6-3 2 .1 3.2 1.4 3.1 3.1-.1 1.7-1.7 2.8-3.6 2.7-1.8 0-3.1-1.1-3.1-2.8z"/></g><circle cx="12.3" cy="12.2" r=".9" fill="#b5541c"/></svg></span>
+        <span class="lg-title">Lidar contours</span><span class="lg-val" id="val-lidar"></span>
+      </summary>
+      <p class="fine sub">USGS 1 m lidar elevation</p>
+      <div id="lidar-list" class="seg"></div>
+      <label class="row"><input type="checkbox" id="relief-on"> <span>Lidar shaded relief<br><small>Shows draws, terraces, banks and ditches</small></span></label>
+      <p class="fine">Drawn from USGS lidar elevation. They take 10–20 seconds to load, need a signal, and appear when you zoom in.</p>
+    </details>
+    <details class="layer-group" data-group="habitat">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" fill="#fffaf0" stroke="#5b3a1e" stroke-width="1.2"/><rect x="4" y="4" width="5.3" height="5.3" fill="#3b6e8f"/><rect x="9.35" y="4" width="5.3" height="5.3" fill="#2a9d8f"/><rect x="14.7" y="4" width="5.3" height="5.3" fill="#8cc63f"/><rect x="4" y="9.35" width="5.3" height="5.3" fill="#2a9d8f"/><rect x="9.35" y="9.35" width="5.3" height="5.3" fill="#8cc63f"/><rect x="14.7" y="9.35" width="5.3" height="5.3" fill="#fde725"/><rect x="4" y="14.7" width="5.3" height="5.3" fill="#8cc63f"/><rect x="9.35" y="14.7" width="5.3" height="5.3" fill="#fde725"/><rect x="14.7" y="14.7" width="5.3" height="5.3" fill="#fde725"/><path d="M15.5 19.6c1.6-2.8 3.4-5 5.6-6.6" stroke="#5a3617" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="lg-title">Pheasant habitat</span><span class="lg-val" id="val-habitat"></span>
+      </summary>
+      <label class="row"><input type="checkbox" id="habitat-on"> <span>Predicted pheasant habitat<br><small>Where the landscape favors pheasants</small></span></label>
+      <div id="habitat-extra" hidden>
+        <label class="row slider-row">Opacity <input type="range" id="habitat-opacity" min="20" max="100" step="5"></label>
+        <div id="habitat-legend"></div>
+      </div>
+    </details>
+    <details class="layer-group" data-group="landcover">
+      <summary>
+        <span class="lg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" fill="#e9d79b" stroke="#5b3a1e" stroke-width="1.2"/><path d="M2.5 12h19M12 2.5v19" stroke="#5b3a1e" stroke-width=".9"/><g stroke="#c9a227" stroke-width="1.1"><path d="M3.5 5h7.5M3.5 7.4h7.5M3.5 9.8h7.5"/></g><rect x="12.6" y="3.1" width="8.3" height="8.3" fill="#c7d98a"/><circle cx="7.3" cy="16.8" r="3.8" fill="#3f7f3a"/><circle cx="7.3" cy="16.8" r="3.8" fill="none" stroke="#2b5a28" stroke-width=".6"/><rect x="12.6" y="12.6" width="8.3" height="8.3" fill="#8ccfd8"/></svg></span>
+        <span class="lg-title">Land use &amp; cover</span><span class="lg-val" id="val-landcover"></span>
+      </summary>
+      <div id="landcover-list" class="seg"></div>
+      <label class="row slider-row" id="cdl-year-row" hidden>USDA year <select id="cdl-year" class="text year-select"></select></label>
+      <label class="row slider-row">Opacity <input type="range" id="landcover-opacity" min="20" max="100" step="5"></label>
+      <div id="landcover-legend"></div>
+    </details>
     <h3>Public access (2026–27 Atlas)</h3>
     <div id="overlay-list"></div>
     <label class="row"><input type="checkbox" id="upland-only"> Upland focus <small>(hide areas whose species list has no upland birds, and turkey-only walk-in)</small></label>
