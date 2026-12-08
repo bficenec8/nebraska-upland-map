@@ -757,6 +757,79 @@ async function fillCropCover(el, parcel) {
 // Class at a point from one of our hosted class maps (reads the zoom-12 tile
 // pixel; same-origin, works offline when cached). Returns { name, hex, label } or null.
 const landuseTileCache = new Map();
+/** RGBA pixels of one of our hosted 256 px class tiles (cached), or null if the tile doesn't exist. */
+async function tilePixels(url) {
+  let data = landuseTileCache.get(url);
+  if (!data) {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const bmp = await createImageBitmap(await res.blob());
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
+    data = ctx.getImageData(0, 0, 256, 256).data;
+    if (landuseTileCache.size > 30) landuseTileCache.delete(landuseTileCache.keys().next().value);
+    landuseTileCache.set(url, data);
+  }
+  return data;
+}
+
+/**
+ * Pheasant habitat for a whole parcel: reads every zoom-12 habitat pixel (~30 m)
+ * whose centre falls inside the parcel. Returns { avg, label, hex, mix: [{name, hex, pct}] } or null.
+ */
+async function habitatForParcel(feature) {
+  const fc = { type: 'FeatureCollection', features: [feature] };
+  const b = L.geoJSON(feature).getBounds();
+  if (!b.isValid() || !HABITAT.bounds.intersects(b)) return null;
+  const z = 12, n = 2 ** z;
+  const gx = (lng) => (lng + 180) / 360 * n * 256;
+  const gy = (lat) => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n * 256; };
+  const toLng = (x) => x / (n * 256) * 360 - 180;
+  const toLat = (y) => { const t = Math.PI - 2 * Math.PI * y / (n * 256); return 180 / Math.PI * Math.atan(Math.sinh(t)); };
+  const x0 = Math.floor(gx(b.getWest())), x1 = Math.ceil(gx(b.getEast()));
+  const y0 = Math.floor(gy(b.getNorth())), y1 = Math.ceil(gy(b.getSouth()));
+  const byHex = Object.fromEntries(Object.entries(HABITAT_CLASSES).map(([k, c]) => [c[1], { score: +k, name: c[0], hex: c[1] }]));
+  const counts = {};
+  let total = 0, sum = 0;
+  for (let py = y0; py <= y1; py++) {
+    for (let px = x0; px <= x1; px++) {
+      const ll = L.latLng(toLat(py + 0.5), toLng(px + 0.5));
+      if (!Offline.featuresAt(fc, ll).length) continue;
+      const tx = Math.floor(px / 256), ty = Math.floor(py / 256);
+      const data = await tilePixels(HABITAT.tiles.replace('{z}', z).replace('{x}', tx).replace('{y}', ty));
+      if (!data) continue;
+      const i = ((py - ty * 256) * 256 + (px - tx * 256)) * 4;
+      if (data[i + 3] === 0) continue;
+      const hex = [data[i], data[i + 1], data[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      const c = byHex[hex];
+      if (!c) continue;
+      counts[c.score] = (counts[c.score] || 0) + 1;
+      total++; sum += c.score;
+    }
+  }
+  if (!total) return null;
+  const avg = sum / total;
+  const overall = HABITAT_CLASSES[Math.min(5, Math.max(1, Math.round(avg)))];
+  const mix = Object.entries(counts).sort((a, b) => b[0] - a[0])
+    .map(([k, c]) => ({ name: HABITAT_CLASSES[k][0], hex: HABITAT_CLASSES[k][1], pct: c / total }));
+  return { avg, label: overall[0], hex: overall[1], mix };
+}
+
+async function fillParcelHabitat(el, parcel) {
+  if (!el) return;
+  try {
+    const h = await habitatForParcel(parcel);
+    if (!h) { el.innerHTML = '<div class="fine">Pheasant habitat rating not available here (save this area for offline use to see it with no signal).</div>'; return; }
+    const bar = h.mix.map(m => `<span style="width:${(m.pct * 100).toFixed(1)}%;background:#${m.hex}" title="${esc(m.name)}"></span>`).join('');
+    const mix = h.mix.filter(m => m.pct >= 0.05).map(m => `${Math.round(m.pct * 100)}% ${esc(m.name)}`).join(' · ');
+    el.innerHTML = `<div class="ph-row"><span class="ph-title">Pheasant habitat (model)</span>
+        <span class="ph-badge" style="background:#${h.hex};color:${h.avg >= 3.5 ? '#2a241b' : '#fff'}">${esc(h.label)}</span></div>
+      <div class="crop-bar">${bar}</div>
+      <div class="fine">${mix}. Rates the landscape around this parcel (grass, CRP, wetlands within ~½ mile; crops, wheat, trees within ~3 miles).</div>`;
+  } catch (e) {
+    el.innerHTML = '';
+  }
+}
 async function landuseAt(latlng, key = settings.landcover) {
   const d = typeof key === 'object' ? key : LANDCOVER[key];
   if (d && d.usda) {
@@ -794,17 +867,8 @@ async function landuseAt(latlng, key = settings.landcover) {
   const tx = Math.floor(x), ty = Math.floor(y);
   const url = d.tiles.replace('{z}', z).replace('{x}', tx).replace('{y}', ty);
   try {
-    let data = landuseTileCache.get(url);
-    if (!data) {
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const bmp = await createImageBitmap(await res.blob());
-      const c = document.createElement('canvas'); c.width = c.height = 256;
-      const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
-      data = ctx.getImageData(0, 0, 256, 256).data;
-      if (landuseTileCache.size > 20) landuseTileCache.delete(landuseTileCache.keys().next().value);
-      landuseTileCache.set(url, data);
-    }
+    const data = await tilePixels(url);
+    if (!data) return null;
     const px = Math.min(255, Math.floor((x - tx) * 256)), py = Math.min(255, Math.floor((y - ty) * 256));
     const i = (py * 256 + px) * 4;
     if (data[i + 3] === 0) return null;
@@ -1095,7 +1159,8 @@ function parcelCard(p, isPublic, owner, latlng) {
       ['Sec/Twp/Rng', esc(trs)],
       ['Address', esc(p.Situs_Address)],
       ['Class', esc(cls)],
-    ])}<div class="crop-cover" id="crop-cover"><div class="fine">Loading crop cover…</div></div>${buttons}${googleMapsButtons(latlng)}${note}
+    ])}<div class="parcel-habitat" id="parcel-habitat"><div class="fine">Rating pheasant habitat…</div></div>
+    <div class="crop-cover" id="crop-cover"><div class="fine">Loading crop cover…</div></div>${buttons}${googleMapsButtons(latlng)}${note}
   </div>`;
 }
 
@@ -1199,7 +1264,8 @@ async function identify(latlng) {
     else if (owner.status === 'no') head = '<div class="headline">⛔ Private land: permission denied (from your owner notes)</div>';
   }
 
-  const landuseHtml = [habitat, landuse].filter(Boolean).map(l =>
+  // With a parcel, the habitat rating goes on the parcel card (whole-parcel); otherwise show the spot rating here.
+  const landuseHtml = [isFeature ? null : habitat, landuse].filter(Boolean).map(l =>
     `<div class="landuse-line"><span class="legend-sw" style="background:#${l.hex}"></span>
         ${esc(l.label)}: <b>${esc(l.name)}</b></div>`).join('');
 
@@ -1226,6 +1292,7 @@ async function identify(latlng) {
     // Crop cover loads after the card is shown (needs a signal). If a newer tap
     // replaces the card first, this just fills the old, detached element.
     fillCropCover($('crop-cover'), parcel);
+    fillParcelHabitat($('parcel-habitat'), parcel);
   }
 }
 
