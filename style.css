@@ -521,3 +521,14 @@ details.layer-group .lg-icon {
 }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.45); } }
 @media (prefers-reduced-motion: reduce) { .splash-flock { display: none; } }
+
+/* Hunt log: show/hide saved tracks and marked spots on the map */
+.map-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 4px 2px 10px; border-bottom: 1px dashed #c9ab7d; margin-bottom: 4px; }
+.mt-label { width: 100%; font-family: var(--font-head); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6b3a24; }
+.switch-row { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); cursor: pointer; user-select: none; }
+.switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch { position: relative; width: 42px; height: 24px; flex: none; border-radius: 12px !important; background: #cdbb9c; border: 1px solid #8a6a44; transition: background .2s; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .25); }
+.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50% !important; background: #fffaf0; border: 1px solid #8a6a44; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .2s; }
+.switch-row input:checked + .switch { background: linear-gradient(180deg, #e08a46, #b5481f); border-color: #7a3014; }
+.switch-row input:checked + .switch::after { transform: translateX(18px); }
+.switch-row input:focus-visible + .switch { outline: 2px solid #b5481f; outline-offset: 2px; }

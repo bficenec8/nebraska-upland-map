@@ -80,6 +80,9 @@ const Hunt = (() => {
   // ---------------- Map layers ----------------
   map.createPane('hunt'); map.getPane('hunt').style.zIndex = 435;
   const layer = L.featureGroup();
+  // Marks and saved tracks live in their own groups so each can be hidden from the Hunt log.
+  const markGroup = L.featureGroup().addTo(layer);
+  const trackGroup = L.featureGroup().addTo(layer);
   const markerLayers = new Map();
   const trackLines = new Map();
   let markers = [], tracks = [];
@@ -90,6 +93,17 @@ const Hunt = (() => {
     $('hunt-on').checked = on;
     if (on) layer.addTo(map); else map.removeLayer(layer);
   }
+  if (settings.showMarks === undefined) settings.showMarks = true;
+  if (settings.showTracks === undefined) settings.showTracks = true;
+  function showGroup(kind, on, wake = true) {
+    const g = kind === 'marks' ? markGroup : trackGroup;
+    settings[kind === 'marks' ? 'showMarks' : 'showTracks'] = on; save();
+    const box = $(kind === 'marks' ? 'show-marks' : 'show-tracks'); if (box) box.checked = on;
+    if (on) { g.addTo(layer); if (wake && !settings.hunt) setVisible(true); } else layer.removeLayer(g);
+  }
+  // Make sure what the user just added or asked to see is on the map.
+  const ensureMarks = () => { if (!settings.hunt) setVisible(true); if (!settings.showMarks) showGroup('marks', true); };
+  const ensureTracks = () => { if (!settings.hunt) setVisible(true); if (!settings.showTracks) showGroup('tracks', true); };
 
   function icon(type) {
     const t = typeOf(type);
@@ -109,7 +123,7 @@ const Hunt = (() => {
       await put('markers', m);
       toast('Mark moved');
     });
-    mk.addTo(layer);
+    mk.addTo(markGroup);
     markerLayers.set(m.id, mk);
   }
 
@@ -119,7 +133,7 @@ const Hunt = (() => {
   function drawTrack(t) {
     const line = L.polyline(t.points.map(p => [p[0], p[1]]), lineStyle(false));
     line.on('click', () => showTrack(t.id));
-    line.addTo(layer);
+    line.addTo(trackGroup);
     trackLines.set(t.id, line);
   }
 
@@ -234,7 +248,7 @@ const Hunt = (() => {
     if (rec) m.trackId = rec.id; // marked while recording a hunt
     markers.push(m);
     await put('markers', m);
-    if (!settings.hunt) setVisible(true);
+    ensureMarks();
     drawMarker(m);
     enrichMark(m).catch(() => {}); // fills in place, habitat, crop and weather in the background
     return m;
@@ -330,7 +344,7 @@ const Hunt = (() => {
       if (!confirm(`Delete this ${t.label.toLowerCase()} mark?`)) return;
       await del('markers', m.id);
       markers = markers.filter(x => x.id !== m.id);
-      layer.removeLayer(markerLayers.get(m.id));
+      markGroup.removeLayer(markerLayers.get(m.id));
       markerLayers.delete(m.id);
       $('sheet').hidden = true;
       toast('Mark deleted');
@@ -407,7 +421,7 @@ const Hunt = (() => {
     } else {
       await put('tracks', t);
       tracks.push(t);
-      if (!settings.hunt) setVisible(true);
+      ensureTracks();
       drawTrack(t);
       toast(`Saved "${t.name}" · ${miles(t.distance)}`, 4000);
       enrichTrack(t).catch(() => {}); // areas walked + weather, in the background
@@ -449,7 +463,7 @@ const Hunt = (() => {
     if (!confirm(`Delete track "${t.name}"?`)) return;
     await del('tracks', t.id);
     tracks = tracks.filter(x => x.id !== t.id);
-    layer.removeLayer(trackLines.get(t.id));
+    trackGroup.removeLayer(trackLines.get(t.id));
     trackLines.delete(t.id);
     $('sheet').hidden = true;
     render();
@@ -457,7 +471,7 @@ const Hunt = (() => {
   }
 
   function viewTrack(t) {
-    if (!settings.hunt) setVisible(true);
+    ensureTracks();
     map.fitBounds(trackLines.get(t.id).getBounds(), { padding: [40, 40], maxZoom: 17 });
   }
 
@@ -684,7 +698,7 @@ const Hunt = (() => {
           <small>${esc(when(m.time))}${d.place ? ` · ${esc(d.place)}` : d.county ? ` · ${esc(d.county)} Co.` : ''}</small></div>`;
       li.onclick = () => {
         $('hunt-panel').hidden = true;
-        if (!settings.hunt) setVisible(true);
+        ensureMarks();
         map.setView([m.lat, m.lng], Math.max(map.getZoom(), 15));
         showMarker(m.id);
       };
@@ -814,7 +828,7 @@ const Hunt = (() => {
       drawTrack(t);
       nt++;
     }
-    if (!settings.hunt) setVisible(true);
+    ensureMarks(); ensureTracks();
     render();
     toast(`Imported ${nm} mark${nm === 1 ? '' : 's'}, ${nt} track${nt === 1 ? '' : 's'}` +
       ` and ${no} landowner note${no === 1 ? '' : 's'}`, 4000);
@@ -833,7 +847,7 @@ const Hunt = (() => {
   $('rec-stop').onclick = stopTrack;
   $('rec-pill').onclick = () => { $('hunt-panel').hidden = false; openGroup('track'); render(); };
   $('marks-show').onclick = () => {
-    if (!settings.hunt) setVisible(true);
+    ensureMarks();
     if (layer.getLayers().length) map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 16 });
     $('hunt-panel').hidden = true;
   };
@@ -848,6 +862,8 @@ const Hunt = (() => {
   };
   $('hunt-on').checked = settings.hunt;
   $('hunt-on').onchange = (e) => setVisible(e.target.checked);
+  $('show-marks').onchange = (e) => showGroup('marks', e.target.checked);
+  $('show-tracks').onchange = (e) => showGroup('tracks', e.target.checked);
 
   // ---------------- Startup ----------------
   (async function load() {
@@ -869,6 +885,7 @@ const Hunt = (() => {
       console.warn('Hunt log unavailable', e);
     }
     setVisible(settings.hunt);
+    showGroup('marks', settings.showMarks, false); showGroup('tracks', settings.showTracks, false);
     updateRecUI();
   })();
 
