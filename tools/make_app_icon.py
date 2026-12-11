@@ -2,16 +2,19 @@ import sys, json, math, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 painting, statejson, out = sys.argv[1:4]
+quailpainting = sys.argv[4] if len(sys.argv) > 4 else None
 N = 1024
-# ---------- rooster head cut from the user's painting ----------
-src = Image.open(painting).convert('RGB').crop((760, 130, 1060, 470))
-a = np.asarray(src).astype(int)
-bg = np.median(a[150:300, 250:300].reshape(-1, 3), axis=0)
-fg = np.abs(a - bg).sum(axis=2) > 55
-fg = ndimage.binary_opening(fg, iterations=1); fg = ndimage.binary_fill_holes(ndimage.binary_closing(fg, iterations=2))
-lab, n = ndimage.label(fg); fg = lab == lab[150, 140]            # keep only the bird (drops the frame line)
-alpha = Image.fromarray((fg * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.8))
-head = src.convert('RGBA'); head.putalpha(alpha)
+# ---------- bird heads cut from the user's paintings ----------
+def cut(path, box, bg_box, seed, thresh=55):
+    src = Image.open(path).convert('RGB').crop(box); a = np.asarray(src).astype(int)
+    x0, y0, x1, y1 = bg_box; bg = np.median(a[y0:y1, x0:x1].reshape(-1, 3), axis=0)
+    fg = np.abs(a - bg).sum(axis=2) > thresh
+    fg = ndimage.binary_opening(fg, iterations=1); fg = ndimage.binary_fill_holes(ndimage.binary_closing(fg, iterations=2))
+    lab, n = ndimage.label(fg); fg = lab == lab[seed[1], seed[0]]   # keep only the bird (drops frame lines, grass)
+    alpha = Image.fromarray((fg * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.8))
+    im = src.convert('RGBA'); im.putalpha(alpha); return im
+head = cut(painting, (760, 130, 1060, 470), (250, 150, 300, 300), (140, 150))
+quail = cut(quailpainting, (940, 80, 1130, 300), (165, 60, 190, 150), (90, 110)) if quailpainting else None
 # ---------- Nebraska outline, projected and fitted ----------
 g = json.load(open(statejson))['features'][0]['geometry']
 ring = g['coordinates'][0] if g['type'] == 'Polygon' else max((p[0] for p in g['coordinates']), key=len)
@@ -46,11 +49,14 @@ img = Image.composite(Image.new('RGB', (N, N), (0, 0, 0)), img, shadow.point(lam
 outer = mask(lambda d: d.line(P2 + [P2[0]], fill=255, width=40, joint='curve'))
 img = Image.composite(Image.new('RGB', (N, N), (36, 20, 10)), img, outer)
 img = Image.composite(skyimg, img, state)
-# rooster head inside the state, neck running off the southern border (clipped by the outline)
-hh = int((bottom - top) * 1.04); hw = int(head.width * hh / head.height)
-hr = head.resize((hw, hh), Image.LANCZOS)
-layer = Image.new('RGBA', (N, N), (0, 0, 0, 0)); hx = int(N * .60 - hw * .45); hy = int(top + (bottom - top) * .1)
-layer.paste(hr, (hx, hy), hr)
+# bird heads inside the state, necks running off the southern border (clipped by the outline)
+layer = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+def place(bird, rel_h, cx, rel_top):
+    hh = int((bottom - top) * rel_h); hw = int(bird.width * hh / bird.height)
+    b = bird.resize((hw, hh), Image.LANCZOS)
+    layer.paste(b, (int(N * cx - hw * .45), int(top + (bottom - top) * rel_top)), b)
+if quail is not None: place(quail, .86, .38, .22)    # bobwhite to the west, a little smaller, behind
+place(head, 1.04, .64 if quail is not None else .60, .1)
 la = np.asarray(layer.split()[3]).astype(float) * (np.asarray(state).astype(float) / 255)
 layer.putalpha(Image.fromarray(la.astype('uint8')))
 img.paste(layer, (0, 0), layer)
@@ -61,4 +67,4 @@ img = Image.composite(Image.new('RGB', (N, N), (60, 34, 16)), img, inner)
 for size, name in ((512, 'icon-512.png'), (192, 'icon-192.png'), (180, 'apple-touch-icon.png'), (32, 'favicon-32.png')):
     img.resize((size, size), Image.LANCZOS).save(f'{out}/{name}', optimize=True)
 img.resize((300, 300), Image.LANCZOS).save(f'{out}/_preview.png'); img.resize((64, 64), Image.LANCZOS).save(f'{out}/_preview64.png')
-print('state px', round(W0*scale), 'x', round(H0*scale), 'head', hw, hh)
+print('state px', round(W0*scale), 'x', round(H0*scale))
