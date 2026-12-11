@@ -452,13 +452,19 @@ button, input, select, textarea { font-family: inherit; }
   aspect-ratio: 1200 / 249; min-height: 0; align-items: flex-start; padding-top: 4px;
 }
 
-/* Layers sections: the user's painted round medallions */
+/* Layers and Hunt log sections: the user's painted round medallions */
 .ic-basemap { background-image: url(img/icons/basemap.webp); }
 .ic-lidar { background-image: url(img/icons/lidar.webp); }
 .ic-habitat { background-image: url(img/icons/habitat.webp); }
 .ic-landcover { background-image: url(img/icons/landcover.webp); }
 .ic-access { background-image: url(img/icons/access.webp); }
-details.layer-group[data-group] .lg-icon {
+.ic-track { background-image: url(img/icons/track.webp); }
+.ic-mark { background-image: url(img/icons/mark.webp); }
+.ic-season { background-image: url(img/icons/season.webp); }
+.ic-tracks { background-image: url(img/icons/tracks.webp); }
+.ic-marks { background-image: url(img/icons/marks.webp); }
+.ic-backup { background-image: url(img/icons/backup.webp); }
+details.layer-group .lg-icon {
   width: 42px; height: 42px; border-radius: 50% !important; background-color: transparent;
   border: 2px solid #4a2c16; box-shadow: 0 0 0 1px var(--gilt), 0 1px 3px rgba(0, 0, 0, .35);
 }
