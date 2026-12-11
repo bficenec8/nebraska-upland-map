@@ -495,3 +495,29 @@ details.layer-group .lg-icon {
 @keyframes splash-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes splash-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .splash-art, .splash-title, .splash-sub { animation: none; } }
+
+/* Splash: pheasants flushing from behind the painting */
+.splash-flock { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.splash-card { z-index: 2; }
+.flush {
+  position: absolute; left: 50%; top: 42%; width: clamp(64px, 16vmin, 120px); opacity: 0;
+  --dx: 0; --dy: -50vh; --s: 1; --flip: 1; --delay: 0s;
+  animation: flush 2s cubic-bezier(.22, .6, .3, 1) var(--delay) both;
+}
+.flush svg { display: block; width: 100%; fill: #24161a; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 190, 110, .25)); }
+.flush .wf { fill: #3a2629; }
+.flush .wf, .flush .wn { transform-box: fill-box; transform-origin: 40% 100%; animation: flap .16s ease-in-out infinite alternate; }
+.flush .wf { animation-delay: -.08s; }
+.f1 { --dx: -40vw; --dy: -44vh; --s: 1.05; --flip: -1; --delay: .25s; }
+.f2 { --dx: 38vw;  --dy: -48vh; --s: 1.15; --flip: 1;  --delay: .5s; }
+.f3 { --dx: -50vw; --dy: -16vh; --s: .9;  --flip: -1; --delay: .8s; }
+.f4 { --dx: 48vw;  --dy: -24vh; --s: .95; --flip: 1;  --delay: 1.05s; }
+.f5 { --dx: 10vw;  --dy: -58vh; --s: .8;  --flip: 1;  --delay: 1.35s; }
+@keyframes flush {
+  0%   { opacity: 0; transform: translate(-50%, -50%) translateY(30px) scale(.3) scaleX(var(--flip)); }
+  12%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--s)) scaleX(var(--flip)); }
+}
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.45); } }
+@media (prefers-reduced-motion: reduce) { .splash-flock { display: none; } }

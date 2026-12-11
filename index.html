@@ -20,6 +20,13 @@
   <!-- Splash: the user's Nebraska sunset painting, shown while the app loads -->
   <div id="splash" role="img" aria-label="Nebraska Upland Hunter">
     <div class="splash-backdrop"></div>
+    <div class="splash-flock" aria-hidden="true">
+      <span class="flush f1"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="wf" d="M46 31C44 19 38 11 28 6c-3-1-4 1-2 3 4 5 7 11 10 17 2 4 6 6 10 5z"/><path d="M40 36C30 37 16 40 1 46c13-8 26-13 38-15z"/><path d="M38 33c2-6 10-9 19-8 7 .5 11 3 13 6l7-4c2-1 5-1 6 1l3 2-4 1c-2 3-5 5-9 6-4 4-12 6-21 5-8-1-13-4-14-9z"/><path class="wn" d="M50 31C50 18 56 8 68 3c4-1 7 0 6 3-3 6-4 12-6 18-1 4-4 7-8 8z"/></svg></span>
+      <span class="flush f2"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="wf" d="M46 31C44 19 38 11 28 6c-3-1-4 1-2 3 4 5 7 11 10 17 2 4 6 6 10 5z"/><path d="M40 36C30 37 16 40 1 46c13-8 26-13 38-15z"/><path d="M38 33c2-6 10-9 19-8 7 .5 11 3 13 6l7-4c2-1 5-1 6 1l3 2-4 1c-2 3-5 5-9 6-4 4-12 6-21 5-8-1-13-4-14-9z"/><path class="wn" d="M50 31C50 18 56 8 68 3c4-1 7 0 6 3-3 6-4 12-6 18-1 4-4 7-8 8z"/></svg></span>
+      <span class="flush f3"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="wf" d="M46 31C44 19 38 11 28 6c-3-1-4 1-2 3 4 5 7 11 10 17 2 4 6 6 10 5z"/><path d="M40 36C30 37 16 40 1 46c13-8 26-13 38-15z"/><path d="M38 33c2-6 10-9 19-8 7 .5 11 3 13 6l7-4c2-1 5-1 6 1l3 2-4 1c-2 3-5 5-9 6-4 4-12 6-21 5-8-1-13-4-14-9z"/><path class="wn" d="M50 31C50 18 56 8 68 3c4-1 7 0 6 3-3 6-4 12-6 18-1 4-4 7-8 8z"/></svg></span>
+      <span class="flush f4"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="wf" d="M46 31C44 19 38 11 28 6c-3-1-4 1-2 3 4 5 7 11 10 17 2 4 6 6 10 5z"/><path d="M40 36C30 37 16 40 1 46c13-8 26-13 38-15z"/><path d="M38 33c2-6 10-9 19-8 7 .5 11 3 13 6l7-4c2-1 5-1 6 1l3 2-4 1c-2 3-5 5-9 6-4 4-12 6-21 5-8-1-13-4-14-9z"/><path class="wn" d="M50 31C50 18 56 8 68 3c4-1 7 0 6 3-3 6-4 12-6 18-1 4-4 7-8 8z"/></svg></span>
+      <span class="flush f5"><svg viewBox="0 0 100 60" aria-hidden="true"><path class="wf" d="M46 31C44 19 38 11 28 6c-3-1-4 1-2 3 4 5 7 11 10 17 2 4 6 6 10 5z"/><path d="M40 36C30 37 16 40 1 46c13-8 26-13 38-15z"/><path d="M38 33c2-6 10-9 19-8 7 .5 11 3 13 6l7-4c2-1 5-1 6 1l3 2-4 1c-2 3-5 5-9 6-4 4-12 6-21 5-8-1-13-4-14-9z"/><path class="wn" d="M50 31C50 18 56 8 68 3c4-1 7 0 6 3-3 6-4 12-6 18-1 4-4 7-8 8z"/></svg></span>
+    </div>
     <div class="splash-card">
       <div class="splash-art"></div>
       <div class="splash-title">Nebraska Upland Hunter</div>
@@ -27,11 +34,11 @@
     </div>
   </div>
   <script>
-    // Fade the splash once the page has loaded (shown at least 1.4 s, tap to skip, never more than 7 s).
+    // Fade the splash once the page has loaded (shown at least 2.8 s so the flush plays, tap to skip, never more than 7 s).
     (function () {
       var s = document.getElementById('splash'), t0 = Date.now();
       function hide() { if (!s || s.classList.contains('out')) return; s.classList.add('out'); setTimeout(function () { s.remove(); }, 700); }
-      window.addEventListener('load', function () { setTimeout(hide, Math.max(0, 1400 - (Date.now() - t0))); });
+      window.addEventListener('load', function () { setTimeout(hide, Math.max(0, 2800 - (Date.now() - t0))); });
       s.addEventListener('click', hide); setTimeout(hide, 7000);
     })();
   </script>
