@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="150" viewBox="0 0 640 150" preserveAspectRatio="xMidYMax slice">
+  <!-- Original artwork: prairie farmstead at dusk with pheasants flying in to roost. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e2150"/>
+      <stop offset=".34" stop-color="#4f3a6e"/>
+      <stop offset=".58" stop-color="#a8524c"/>
+      <stop offset=".78" stop-color="#e4924a"/>
+      <stop offset="1" stop-color="#f8d488"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="440" cy="118" r="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff4c2" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#ffd27a" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ffb35a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="window" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="640" height="150" fill="url(#sky)"/>
+  <rect width="640" height="150" fill="url(#glow)"/>
+  <!-- streaky evening clouds -->
+  <g filter="url(#soft)">
+    <ellipse cx="120" cy="38" rx="110" ry="4" fill="#6c4370" opacity=".55"/>
+    <ellipse cx="300" cy="58" rx="150" ry="5" fill="#8a4a63" opacity=".45"/>
+    <ellipse cx="520" cy="44" rx="130" ry="4" fill="#6c4370" opacity=".5"/>
+    <ellipse cx="380" cy="80" rx="120" ry="3.5" fill="#f2a35e" opacity=".45"/>
+    <ellipse cx="560" cy="86" rx="90" ry="3" fill="#f6b968" opacity=".4"/>
+    <ellipse cx="180" cy="72" rx="80" ry="3" fill="#d27a56" opacity=".35"/>
+  </g>
+  <!-- low sun -->
+  <circle cx="440" cy="117" r="13" fill="#fff0b0"/>
+  <!-- far hills -->
+  <path d="M0 112 C60 104 110 108 170 103 S290 98 350 106 S470 112 540 104 S620 100 640 104 V150 H0Z" fill="#7b4c5c" opacity=".8"/>
+  <!-- mid hills -->
+  <path d="M0 122 C70 114 140 118 210 112 S330 116 400 121 S520 113 640 118 V150 H0Z" fill="#4b2c3a"/>
+  <!-- cottonwoods -->
+  <g fill="#2f1c27">
+    <path d="M118 112 c-10-2-14-12-8-19 2-8 12-10 17-6 7-4 16 1 15 9 6 5 2 15-6 16z"/>
+    <rect x="124" y="108" width="3" height="8"/>
+    <path d="M232 113 c-7-1-10-9-5-14 1-6 9-7 12-4 5-3 11 1 10 7 4 4 1 10-4 11z"/>
+    <rect x="236" y="110" width="2.4" height="6"/>
+  </g>
+  <!-- farmstead: barn, house with lit windows, windmill -->
+  <g fill="#2a1820">
+    <path d="M150 116 v-12 l6-6 h10 l6 6 v12z"/>
+    <path d="M180 116 v-10 l8-6 8 6 v10z"/>
+    <rect x="190" y="96" width="3" height="6"/>
+    <g stroke="#2a1820" stroke-width="1.2" fill="none"><path d="M207 116 l4-26 4 26"/><path d="M208.5 106 h5M207.8 111 h6.4"/></g>
+    <circle cx="211" cy="89" r="5.5" fill="none" stroke="#2a1820" stroke-width="1.1"/>
+    <path d="M211 89 l5.5 0M211 89 l-5.5 0M211 89 l0 5.5M211 89 l0-5.5M211 89 l3.9 3.9M211 89 l-3.9-3.9M211 89 l3.9-3.9M211 89 l-3.9 3.9" stroke="#2a1820" stroke-width=".8"/>
+  </g>
+  <circle cx="186" cy="110" r="5" fill="url(#window)"/>
+  <circle cx="191.5" cy="110" r="5" fill="url(#window)"/>
+  <rect x="184.6" y="108.6" width="2.6" height="2.8" fill="#ffd668"/>
+  <rect x="190.2" y="108.6" width="2.6" height="2.8" fill="#ffd668"/>
+  <circle cx="161" cy="109" r="4" fill="url(#window)" opacity=".7"/>
+  <rect x="159.8" y="107.8" width="2.4" height="2.6" fill="#ffcf5c"/>
+  <!-- near field and fence line -->
+  <path d="M0 132 C90 124 180 130 270 126 S450 122 520 128 S610 132 640 128 V150 H0Z" fill="#24151c"/>
+  <g stroke="#24151c" stroke-width="1.6">
+    <path d="M330 129 v-9M352 128 v-9M374 127 v-9M396 127 v-9M418 127 v-9M440 127.5 v-9M462 128 v-9"/>
+  </g>
+  <path d="M330 122 C360 121 420 120 462 121.5M330 125.5 C360 124.5 420 123.5 462 125" stroke="#24151c" stroke-width=".7" fill="none"/>
+  <!-- prairie grass tufts -->
+  <g stroke="#24151c" stroke-width="1.2" stroke-linecap="round" fill="none">
+    <path d="M20 134 q1-8 -3-14M26 134 q0-9 4-14M34 133 q-1-7 -4-11"/>
+    <path d="M580 132 q1-8 -3-13M587 132 q0-9 4-14M595 131 q-1-7 -4-11M600 131 q2-6 6-9"/>
+    <path d="M270 130 q1-7 -2-11M276 130 q0-8 3-12"/>
+  </g>
+  <!-- pheasants flying in (long tails) -->
+  <g fill="#2a1a2e">
+    <path d="M486 52 c4-3 9-3 12 0 l7-4 c-2 3-4 5-7 6 l12 6 c-6 0-11-1-15-3 -3 1-6 1-9-1 z"/>
+    <path d="M520 66 c3-2 7-2 9 0 l5-3 c-1 2-3 4-5 4.5 l9 4.5 c-4.5 0-8.5-.8-11.5-2.3 -2.3.8-4.5.8-6.5-.8 z"/>
+    <path d="M462 72 c2.6-2 5.8-2 7.8 0 l4.6-2.6 c-1.3 2-2.6 3.3-4.6 4 l7.8 4 c-4 0-7.2-.7-9.8-2 -2 .7-4 .7-5.8-.7 z"/>
+  </g>
+  <!-- a far V of geese -->
+  <g stroke="#2a1a2e" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M90 26 l3 2 3-2M100 31 l2.6 1.8 2.6-1.8M110 36 l2.4 1.6 2.4-1.6M80 31 l2.6 1.8 2.6-1.8M70 36 l2.4 1.6 2.4-1.6"/>
+  </g>
+</svg>
