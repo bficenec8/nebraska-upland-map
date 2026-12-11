@@ -532,3 +532,23 @@ details.layer-group .lg-icon {
 .switch-row input:checked + .switch { background: linear-gradient(180deg, #e08a46, #b5481f); border-color: #7a3014; }
 .switch-row input:checked + .switch::after { transform: translateX(18px); }
 .switch-row input:focus-visible + .switch { outline: 2px solid #b5481f; outline-offset: 2px; }
+
+/* Mark a spot: where / when options */
+.mark-opts { display: grid; gap: 8px; margin: 2px 0 6px; }
+.mo-row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; }
+.mo-row .seg { grid-column: 2 / 4; }
+.mo-label { font-family: var(--font-head); font-weight: 700; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #6b3a24; }
+#mark-when, #mk-when-input { min-width: 0; width: 100%; padding: 7px 8px; font-size: 15px; }
+#mark-now:disabled { opacity: .5; cursor: default; }
+.linkish { background: none; border: none; padding: 0 0 0 6px; color: #b5481f; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+#mk-when { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* "Tap the map where the bird was" bar */
+#pick-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); z-index: 1200;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); padding: 8px 10px 8px 12px;
+  background: var(--canvas) 0 0 / 300px 300px, #f8f0e0; border: 3px ridge #8a5a30; outline: 1px solid #4a2c16;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35); font-size: 15px; color: var(--ink);
+}
+#pick-bar .emo-inline svg { width: 30px; height: 30px; }
+#pick-bar[hidden] { display: none; }
+body:has(#pick-bar:not([hidden])) #map { cursor: crosshair; }

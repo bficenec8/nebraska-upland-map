@@ -171,6 +171,16 @@
         <span class="lg-icon ic-mark" aria-hidden="true"></span>
         <span class="lg-title">Mark a spot</span><span class="lg-val" id="hval-mark"></span>
       </summary>
+      <div class="mark-opts">
+        <div class="mo-row"><span class="mo-label">Where</span>
+          <div class="seg" id="mark-place" role="group" aria-label="Where to put the mark">
+            <button type="button" data-place="here" class="on">Here</button>
+            <button type="button" data-place="pick">Tap the map</button>
+          </div></div>
+        <div class="mo-row"><span class="mo-label">When</span>
+          <input type="datetime-local" id="mark-when" class="text" aria-label="Date and time of the flush or harvest">
+          <button type="button" class="btn small secondary" id="mark-now">Now</button></div>
+      </div>
       <p class="fine sub" id="mark-where"></p>
       <div id="hunt-type-grid"></div>
     </details>

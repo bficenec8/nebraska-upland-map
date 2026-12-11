@@ -1335,7 +1335,11 @@ function showSheet(html, kind) {
   $('sheet').scrollTop = 0;
 }
 
-map.on('click', (e) => identify(e.latlng));
+map.on('click', (e) => {
+  // While the hunt log is waiting for "tap the map where the bird was", that tap places the mark instead.
+  if (window.huntPickHandler) { window.huntPickHandler(e.latlng); return; }
+  identify(e.latlng);
+});
 
 // ------------------------------------------------------------------
 // Search public areas by name

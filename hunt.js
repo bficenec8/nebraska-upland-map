@@ -44,7 +44,11 @@ const Hunt = (() => {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
     return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
   };
-  const when = (t) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const when = (t) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    ...(new Date(t).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+  // <input type="datetime-local"> works in local time as "YYYY-MM-DDTHH:MM".
+  const toLocalInput = (t) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const fromLocalInput = (v) => { const t = v ? new Date(v).getTime() : NaN; return isFinite(t) ? Math.min(t, Date.now()) : null; };
 
   // ---------------- Storage ----------------
   let dbPromise;
@@ -145,15 +149,18 @@ const Hunt = (() => {
 
   /** Weather at a place and time (Open-Meteo, hourly, up to ~3 months back). Needs a signal. */
   async function weatherAt(latlng, time) {
-    if (!navigator.onLine || Date.now() - time > 90 * 864e5) return null;
+    if (!navigator.onLine || time > Date.now() + 36e5) return null;
     const day = new Date(time).toISOString().slice(0, 10);
+    // Recent days come from the forecast service; older dates (back-dated marks) from the historical archive.
+    const old = Date.now() - time > 60 * 864e5;
     const q = new URLSearchParams({
       latitude: latlng.lat.toFixed(3), longitude: latlng.lng.toFixed(3),
       hourly: 'temperature_2m,wind_speed_10m,wind_direction_10m,weather_code',
       temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', timezone: 'GMT', start_date: day, end_date: day,
     });
     try {
-      const j = await withTimeout(fetch(`https://api.open-meteo.com/v1/forecast?${q}`).then(r => r.json()), 10000);
+      const base = old ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast';
+      const j = await withTimeout(fetch(`${base}?${q}`).then(r => r.json()), 10000);
       const h = j.hourly;
       if (!h || !h.time) return null;
       let best = 0;
@@ -242,10 +249,15 @@ const Hunt = (() => {
     return { latlng: map.getCenter(), gps: false };
   }
 
-  async function addMarker(type, latlng) {
-    const m = { id: newId('m'), type, lat: +latlng.lat.toFixed(6), lng: +latlng.lng.toFixed(6), time: Date.now(), note: '' };
+  // Mark options chosen in the Mark a spot section: where ("here" = GPS or map center, "pick" = tap the map)
+  // and when (null = now). Both last until changed or the app is reopened.
+  let placeMode = 'here', markWhen = null;
+  const markTime = () => markWhen || Date.now();
+
+  async function addMarker(type, latlng, time = Date.now()) {
+    const m = { id: newId('m'), type, lat: +latlng.lat.toFixed(6), lng: +latlng.lng.toFixed(6), time, note: '' };
     if (COUNTED[type] && type !== 'covey') m.count = 1;
-    if (rec) m.trackId = rec.id; // marked while recording a hunt
+    if (rec && Math.abs(Date.now() - time) < 15 * 6e4) m.trackId = rec.id; // marked (now) while recording a hunt
     markers.push(m);
     await put('markers', m);
     ensureMarks();
@@ -254,11 +266,34 @@ const Hunt = (() => {
     return m;
   }
 
+  const dated = () => markWhen ? ` for ${when(markWhen)}` : '';
   async function markHere(type) {
+    if (placeMode === 'pick') return startPick(type);
     const { latlng, gps } = markPosition();
-    await addMarker(type, latlng);
+    await addMarker(type, latlng, markTime());
     $('hunt-panel').hidden = true;
-    toast(`${textIcon(type)}${typeOf(type).label} marked${gps ? '' : ' at the map center'}`);
+    toast(`${textIcon(type)}${typeOf(type).label} marked${gps ? '' : ' at the map center'}${dated()}`);
+  }
+
+  // "Tap the map": the next tap on the map places the mark (app.js hands it over via window.huntPickHandler).
+  function startPick(type) {
+    $('hunt-panel').hidden = true; $('sheet').hidden = true;
+    let bar = $('pick-bar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'pick-bar'; document.body.appendChild(bar); }
+    bar.innerHTML = `<span class="emo-inline${pc(type)}">${glyph(type)}</span>
+      <span>Tap the map where the <b>${esc(typeOf(type).label.toLowerCase())}</b> was${esc(dated())}</span>
+      <button class="btn small secondary" id="pick-cancel">Cancel</button>`;
+    bar.hidden = false;
+    $('pick-cancel').onclick = stopPick;
+    window.huntPickHandler = async (latlng) => {
+      stopPick();
+      await addMarker(type, latlng, markTime());
+      toast(`${textIcon(type)}${typeOf(type).label} marked${dated()}`);
+    };
+  }
+  function stopPick() {
+    window.huntPickHandler = null;
+    if ($('pick-bar')) $('pick-bar').hidden = true;
   }
 
   function typeGrid(prefix) {
@@ -274,10 +309,10 @@ const Hunt = (() => {
     $('sheet-body').querySelectorAll('[data-add]').forEach(b => {
       b.onclick = async () => {
         const type = b.dataset.add;
-        await addMarker(type, latlng);
+        await addMarker(type, latlng, markTime());
         clearHighlight();
         $('sheet').hidden = true;
-        toast(`${textIcon(type)}${typeOf(type).label} marked`);
+        toast(`${textIcon(type)}${typeOf(type).label} marked${dated()}`);
       };
     });
   }
@@ -298,7 +333,7 @@ const Hunt = (() => {
           <b id="mk-count">${m.count || '—'}</b>
           <button class="btn small secondary" id="mk-plus" aria-label="More">+</button></div>` : ''}
       ${dl([
-        ['When', esc(when(m.time))],
+        ['When', `<span id="mk-when">${esc(when(m.time))} <button class="linkish" id="mk-when-edit">Change</button></span>`],
         ['Where', esc(d.place)],
         ['County', esc(d.county)],
         ['Habitat', d.habitat ? `${esc(d.habitat)} <small>(pheasant model)</small>` : ''],
@@ -333,6 +368,21 @@ const Hunt = (() => {
       m.note = $('mk-note').value.trim();
       await put('markers', m);
       toast('Note saved');
+    };
+    $('mk-when-edit').onclick = () => {
+      $('mk-when').innerHTML = `<input type="datetime-local" id="mk-when-input" class="text" value="${toLocalInput(m.time)}" max="${toLocalInput(Date.now())}">
+        <button class="btn small" id="mk-when-save">Save</button>`;
+      $('mk-when-save').onclick = async () => {
+        const t = fromLocalInput($('mk-when-input').value);
+        if (!t) return toast('Pick a date and time');
+        m.time = t;
+        if (m.trackId) { const tr = tracks.find(x => x.id === m.trackId); if (!tr || t < tr.start - 9e5 || t > (tr.end || tr.start) + 9e5) delete m.trackId; }
+        if (m.details) m.details.weather = null;   // weather was for the old time
+        enrichTried.delete(m.id);
+        await put('markers', m);
+        toast('Date changed');
+        render(); showMarker(m.id);
+      };
     };
     $('mk-land').onclick = () => identify(L.latLng(m.lat, m.lng));
     $('mk-move').onclick = () => {
@@ -629,10 +679,17 @@ const Hunt = (() => {
   // ---------------- Panel ----------------
   function render() {
     const { gps } = markPosition();
-    if ($('hval-mark')) $('hval-mark').textContent = gps ? 'At your GPS spot' : 'At map center';
-    $('mark-where').textContent = gps
-      ? 'Marks go at your GPS location.'
-      : 'Marks go at the center of the map. Turn on location (◎) to mark where you stand. You can also long-press the map to mark any spot.';
+    const whereShort = placeMode === 'pick' ? 'Tap the map' : gps ? 'At your GPS spot' : 'At map center';
+    if ($('hval-mark')) $('hval-mark').textContent = whereShort + (markWhen ? ' · ' + new Date(markWhen).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
+    $('mark-where').textContent = (placeMode === 'pick'
+      ? 'Choose the bird below, then tap the map where it happened. Handy for logging a spot after the hunt.'
+      : gps ? 'Marks go at your GPS location.'
+      : 'Marks go at the center of the map. Turn on location (◎) to mark where you stand, or choose "Tap the map".')
+      + (markWhen ? ` Dated ${when(markWhen)}.` : '');
+    document.querySelectorAll('#mark-place [data-place]').forEach(b => b.classList.toggle('on', b.dataset.place === placeMode));
+    const wi = $('mark-when');
+    if (wi && document.activeElement !== wi) { wi.value = toLocalInput(markTime()); wi.max = toLocalInput(Date.now()); }
+    if ($('mark-now')) $('mark-now').disabled = !markWhen;
 
     const ul = $('track-list');
     const list = [...tracks].sort((a, b) => b.start - a.start);
@@ -843,6 +900,10 @@ const Hunt = (() => {
   const openGroup = (k) => { const d = document.querySelector(`details.hunt-group[data-hgroup="${k}"]`); if (d) d.open = true; };
   $('hunt-type-grid').innerHTML = typeGrid('mark');
   $('hunt-type-grid').querySelectorAll('[data-mark]').forEach(b => { b.onclick = () => markHere(b.dataset.mark); });
+  document.querySelectorAll('#mark-place [data-place]').forEach(b => { b.onclick = () => { placeMode = b.dataset.place; render(); }; });
+  $('mark-when').onchange = (e) => { const t = fromLocalInput(e.target.value); markWhen = t && Date.now() - t > 6e4 ? t : null; render(); };
+  $('mark-now').onclick = () => { markWhen = null; render(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.huntPickHandler) stopPick(); });
   $('rec-start').onclick = startTrack;
   $('rec-stop').onclick = stopTrack;
   $('rec-pill').onclick = () => { $('hunt-panel').hidden = false; openGroup('track'); render(); };
