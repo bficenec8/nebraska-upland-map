@@ -11,81 +11,12 @@ const Hunt = (() => {
   const BIRD_SVG = {
     // Ring-necked pheasant rooster: the user's own painting, cropped to a round medallion.
     rooster: `<svg viewBox="0 0 48 48" aria-hidden="true"><image href="img/icons/rooster.webp" width="48" height="48"/></svg>`,
-    // Hen pheasant standing in grass (matches the rooster): mottled buff with dark arrowhead spots, pale face, barred tail.
-    hen: `<svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M28.4 23.2C33.6 21 38.4 18.4 43.4 14.6l.3 1C39.2 19.8 34.4 23 29.8 26.4z" fill="#b48a55"/>
-      <path d="M29.2 24.6C34 22.4 38.6 19.6 43.4 15.1" stroke="#7a5a32" stroke-width=".5" fill="none"/>
-      <g stroke="#3a2410" stroke-width=".55" stroke-linecap="round" opacity=".85"><path d="m31.2 22.6.8 1.7"/><path d="m33.8 21.3.8 1.6"/><path d="m36.4 19.8.7 1.5"/><path d="m38.9 18.2.6 1.4"/><path d="m41.2 16.6.6 1.2"/></g>
-      <path d="M11 24.5C10.6 18.6 16.5 15.6 23.5 16c6.5.4 10.4 3.4 10 8-.5 5-7.4 7.6-14.6 7.2-5-.3-7.8-2.9-7.9-6.7z" fill="#c9a26b"/>
-      <path d="M13 27c2.6 2.4 6.8 3.4 11.4 3 3.8-.4 6.8-2 8-4.4-.8 3.6-6 5.8-11.4 5.4-4.4-.3-7.4-1.8-8-4z" fill="#8f6a3c" opacity=".6"/>
-      <path d="M14.5 19.6c2.8-2 6.4-2.8 10-2.4" stroke="#ead2a0" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round"/>
-      <g fill="#4e3216">
-        <path d="m13.4 22 1 1.6 1-1.6-1 .5z"/><path d="m16.6 20.6 1 1.6 1-1.6-1 .5z"/><path d="m13.8 25.6 1 1.6 1-1.6-1 .5z"/><path d="m17 24.4 1 1.6 1-1.6-1 .5z"/>
-        <path d="m20.4 26.6 1 1.6 1-1.6-1 .5z"/><path d="m23.8 27 1 1.6 1-1.6-1 .5z"/><path d="m27.2 26.4 1 1.5 1-1.5-1 .5z"/><path d="m30.2 25 .9 1.4.9-1.4-.9.4z"/>
-        <path d="m16.8 28.2.9 1.4.9-1.4-.9.4z"/><path d="m21 29.6.9 1.4.9-1.4-.9.4z"/><path d="m25 29.6.9 1.4.9-1.4-.9.4z"/>
-      </g>
-      <path d="M18.5 19.2c4-2.6 9.6-2.6 13.4.8-3.6 2.8-9.4 3-13.4-.8z" fill="#a98256"/>
-      <g stroke="#4e3216" stroke-width=".55" fill="none" stroke-linecap="round"><path d="M20.4 19.4c3 .9 6.6 1 9.6.2"/><path d="M21.8 20.8c2.6.6 5.4.6 7.8 0"/></g>
-      <g fill="#3a2410"><circle cx="22" cy="18.6" r=".45"/><circle cx="25" cy="18" r=".45"/><circle cx="28" cy="18.4" r=".45"/></g>
-      <path d="M7.6 10.8c-.5 4.2.4 8 3.2 11.2 1.8-.6 3.6-1.8 5-3.2-2.5-2.3-3.8-5.2-4-8.4z" fill="#c4a06e"/>
-      <g fill="#6b4a26" opacity=".8"><circle cx="9.4" cy="14" r=".45"/><circle cx="10.6" cy="16.4" r=".45"/><circle cx="12.4" cy="18.6" r=".45"/><circle cx="11" cy="12.6" r=".4"/><circle cx="13" cy="15.4" r=".4"/></g>
-      <ellipse cx="9.4" cy="8.8" rx="3.1" ry="2.7" fill="#b48a58"/>
-      <path d="M7.4 7.4c1.2-1 3-1.2 4.4-.4" stroke="#6b4a26" stroke-width=".8" fill="none"/>
-      <path d="M7 9.6c.9.6 2.2.7 3.2.2" stroke="#e8d3a8" stroke-width=".8" fill="none"/>
-      <circle cx="8.7" cy="8.8" r=".55" fill="#111"/><circle cx="8.55" cy="8.65" r=".17" fill="#fff"/>
-      <path d="m6.6 9.2-2.4.8 2.4.8z" fill="#d9c79a"/>
-      <g stroke="#7d7466" stroke-width="1.1" stroke-linecap="round" fill="none"><path d="m18.5 30.8-.5 6.4m0 0-2.3 1m2.3-1 2.1.9"/><path d="m23.4 31.2.6 6m0 0-2.1 1m2.1-1 2.2.8"/></g>
-      <g stroke="#c9a25a" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".9"><path d="M12 45c.3-3.4-.5-6.4-2-8.6M14.6 45c.4-3.2 1.6-5.8 3.4-7.6M17.4 45c0-2.8.6-5 1.8-6.8M22 45c-.2-2.8-1-5-2.4-6.6M25.6 45c.4-3 1.6-5.4 3.4-7M29 45c.2-2.6-.4-4.8-1.6-6.4M33 45c.6-2.4 1.8-4.2 3.6-5.4M38 45c-.2-2-.9-3.6-2-4.8"/></g>
-    </svg>`,
-    // Northern bobwhite (male): plump rufous body with white-and-black flank scallops, mottled back,
-    // white eyebrow and throat, black eye line and collar, short gray tail.
-    covey: `<svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M33 25c2.6-.6 4.6-.4 6.4.4-1.4 1.6-3.6 2.6-6 2.6z" fill="#7d7a72"/>
-      <path d="M12.6 27.5c-.4-7 5.6-11.4 12.6-11 7 .4 11 4.6 10.2 10.4-.8 6-7.4 9-13.8 8.4-5.6-.5-8.8-3.6-9-7.8z" fill="#9a5a30"/>
-      <path d="M14 31c3 3 8 4.2 12.6 3.6 4-.6 7.4-2.6 8.6-5.6-.8 4.4-6.4 7.4-12.6 7-4.6-.3-7.6-2.2-8.6-5z" fill="#5e3216" opacity=".6"/>
-      <path d="M13.4 28c.4 3.6 3.2 6 7 6.6 2.6.4 5-.4 6.4-2-3.6.6-7.4-.4-10-2.6-1.4-1.2-2.6-1.6-3.4-2z" fill="#eadfc6"/>
-      <g fill="none" stroke="#2a1a10" stroke-width=".7" stroke-linecap="round"><path d="M15 29.4c.5.6 1.2.6 1.7 0M17.6 31.2c.5.6 1.2.6 1.7 0M20.4 32.4c.5.6 1.2.6 1.7 0M23.2 32.8c.5.5 1.1.5 1.6 0M16.4 27.4c.5.6 1.2.6 1.7 0M19.2 29.6c.5.6 1.2.6 1.7 0M22 30.8c.5.6 1.2.6 1.7 0"/></g>
-      <g stroke="#f2e8d2" stroke-width="1" stroke-linecap="round"><path d="M22 23.6l6 1.6M23 26.2l6.4 1.2M24.6 28.8l5.6.6"/></g>
-      <g stroke="#4a2410" stroke-width=".6" stroke-linecap="round"><path d="M22.4 24.8l5.6 1.4M23.6 27.4l5.8 1"/></g>
-      <path d="M20 19.4c4.6-2.6 10.6-2.2 14.2 1.8-3.8 2.4-9.8 2.4-14.2-1.8z" fill="#7a5a3c"/>
-      <g fill="#2a1a10" opacity=".75"><circle cx="24" cy="19.4" r=".55"/><circle cx="27.4" cy="19" r=".55"/><circle cx="30.6" cy="19.8" r=".5"/><circle cx="25.8" cy="21" r=".45"/><circle cx="29" cy="21.2" r=".45"/></g>
-      <path d="M17 21.2c2.4-1.2 5.6-1.8 8.6-1.2" stroke="#c98a58" stroke-width="1.2" fill="none" opacity=".7" stroke-linecap="round"/>
-      <circle cx="13.6" cy="18.4" r="5.2" fill="#8a4a24"/>
-      <path d="M11 13.6c1.6-1.4 4-1.6 5.8-.6l.6-1.6-2.6.2z" fill="#6e3a1a"/>
-      <path d="M9.6 16.4c2-.6 4.6-.6 7.2.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-      <path d="M9.4 17.8c2 0 4.2.2 6.4 1.2" stroke="#1a120c" stroke-width="1.1" stroke-linecap="round" fill="none"/>
-      <path d="M9.2 19.4c.8 2.2 2.6 3.4 5 3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-      <path d="M10.4 23.4c2 .6 4 .4 5.8-.6" stroke="#1a120c" stroke-width="1" stroke-linecap="round" fill="none"/>
-      <circle cx="11" cy="17.9" r=".6" fill="#111"/>
-      <path d="m8.8 18.6-2.4.6 2.4 1.2z" fill="#3a3430"/>
-      <g stroke="#9a8a74" stroke-width="1" stroke-linecap="round" fill="none"><path d="m20.6 35 -.3 3.4m0 0-1.9.8m1.9-.8 1.7.7"/><path d="m24.4 35.2.4 3.2m0 0-1.8.8m1.8-.8 1.8.6"/></g>
-      <g stroke="#c9a25a" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".9"><path d="M12 45c.3-3.4-.5-6.4-2-8.6M14.6 45c.4-3.2 1.6-5.8 3.4-7.6M17.4 45c0-2.8.6-5 1.8-6.8M22 45c-.2-2.8-1-5-2.4-6.6M25.6 45c.4-3 1.6-5.4 3.4-7M29 45c.2-2.6-.4-4.8-1.6-6.4M33 45c.6-2.4 1.8-4.2 3.6-5.4M38 45c-.2-2-.9-3.6-2-4.8"/></g>
-    </svg>`,
-    // Greater prairie-chicken (displaying male): barred brown body, short dark tail cocked up,
-    // long dark pinnae raised over the head, yellow-orange eye comb, inflated orange neck sac.
-    grouse: `<svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M31 23c1.6-2.8 4-5 7-6.4 1.2 1.2 1.2 2.8.2 4.4-1.6 2-4 3-7.2 3.2z" fill="#2e2016"/><path d="M33 21.6c1.4-1.2 2.8-2 4.4-2.6" stroke="#8a6a44" stroke-width=".5" fill="none"/>
-      <path d="M11.6 25.6C11 19.6 16.8 16 23.6 16.2c6.8.2 11.2 3.4 10.8 8.6-.4 5.4-7 8.4-14 7.8-5-.4-8.4-3-8.8-7z" fill="#a8824e"/>
-      <g stroke="#3e2a16" stroke-width="1.1" stroke-linecap="round" fill="none">
-        <path d="M14 21.4c2.6-.6 5.4-.6 8 .2M24.6 20c2.6-.2 5 .2 7.2 1.2M12.6 24.8c3.2-.6 6.4-.4 9.4.6M24.6 23.6c2.8 0 5.6.4 8 1.6M13.2 28.2c3-.2 6 .2 8.8 1.2M24.4 27c2.6.2 5 .8 7 2M17 31c2.6.2 5 .6 7.2 1.2"/>
-      </g>
-      <path d="M13 28.6c2.6 2.6 6.8 3.8 11.4 3.4 4-.3 7.4-2 9-4.6-.6 4-6.6 6.6-12.4 6-4.4-.4-7.2-2.2-8-4.8z" fill="#4e3418" opacity=".55"/>
-      <path d="M14.8 19.4c2.8-1.8 6.4-2.6 10-2.2" stroke="#e3c48c" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round"/>
-      <path d="M8.4 12.4c-.4 4 .8 7.6 3.8 10.4 1.8-.6 3.8-1.8 5.2-3.2-2.6-2-4-4.8-4.4-7.8z" fill="#a8824e"/>
-      <g stroke="#3e2a16" stroke-width=".8" stroke-linecap="round"><path d="M9.2 15.4h3M9.8 17.8h3.6M11 20.2h3.6"/></g>
-      <ellipse cx="14.2" cy="18.2" rx="2.8" ry="2.4" fill="#f08a1c"/>
-      <path d="M13 17.4c.8-.6 1.8-.6 2.6 0" stroke="#ffc46a" stroke-width=".6" fill="none"/>
-      <path d="M11.4 10.4c1-2.6 3-4.8 5.8-6.2 1.2-.6 2.2-.4 2.4.4.2.9-.4 1.6-1.4 2.2-2.4 1.4-4.4 2.8-6 4.6z" fill="#2a1c12"/><path d="M11.8 11.6c1.6-1.8 3.8-3.2 6.4-3.8 1-.2 1.8.2 1.8.9 0 .8-.6 1.3-1.6 1.5-2.4.5-4.6 1.4-6.6 2.6z" fill="#3a2818"/><path d="M13 9.4c1.4-1.6 3-2.8 4.8-3.6" stroke="#6a523a" stroke-width=".4" fill="none"/>
-      <ellipse cx="9.8" cy="10.6" rx="3.2" ry="2.8" fill="#9c7646"/>
-      <path d="M7.8 9.2c1.2-.8 2.8-.9 4.2-.2" stroke="#3e2a16" stroke-width=".8" fill="none"/>
-      <path d="M8 8.6c1-1 2.4-1.2 3.6-.6" stroke="#f5b82a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-      <circle cx="9.2" cy="10.4" r=".55" fill="#111"/><circle cx="9.05" cy="10.25" r=".17" fill="#fff"/>
-      <path d="M7.4 11.6c.8.6 1.8.8 2.8.6" stroke="#3e2a16" stroke-width=".7" fill="none"/>
-      <path d="m6.9 10.8-2.4.7 2.4 1z" fill="#5a4a38"/>
-      <g stroke="#b8a68a" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="m19.4 32.4-.4 4.8"/><path d="m24 32.6.4 4.6"/></g>
-      <g stroke="#7d7466" stroke-width="1" stroke-linecap="round" fill="none"><path d="M19 37.2l-2.2 1M19 37.2l2 .9M24.4 37.2l-2 1M24.4 37.2l2.1.8"/></g>
-      <g stroke="#c9a25a" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".9"><path d="M12 45c.3-3.4-.5-6.4-2-8.6M14.6 45c.4-3.2 1.6-5.8 3.4-7.6M17.4 45c0-2.8.6-5 1.8-6.8M22 45c-.2-2.8-1-5-2.4-6.6M25.6 45c.4-3 1.6-5.4 3.4-7M29 45c.2-2.6-.4-4.8-1.6-6.4M33 45c.6-2.4 1.8-4.2 3.6-5.4M38 45c-.2-2-.9-3.6-2-4.8"/></g>
-    </svg>`,
+    // Hen pheasant: the user's own painting, cropped to a round medallion.
+    hen: `<svg viewBox="0 0 48 48" aria-hidden="true"><image href="img/icons/hen.webp" width="48" height="48"/></svg>`,
+    // Northern bobwhite: the user's own painting, cropped to a round medallion.
+    covey: `<svg viewBox="0 0 48 48" aria-hidden="true"><image href="img/icons/quail.webp" width="48" height="48"/></svg>`,
+    // Greater prairie-chicken: the user's own painting, cropped to a round medallion.
+    grouse: `<svg viewBox="0 0 48 48" aria-hidden="true"><image href="img/icons/chicken.webp" width="48" height="48"/></svg>`,
   };
 
   const TYPES = {
