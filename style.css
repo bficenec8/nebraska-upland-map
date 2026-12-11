@@ -433,12 +433,21 @@ button, input, select, textarea { font-family: inherit; }
 .emo-inline.painted svg { width: 2.2em; height: 2.2em; }
 
 /* Hunt log: the user's painted "Hunt Log" banner (lettering is in the painting) */
-#hunt-panel .panel-head {
+#hunt-panel .panel-head, #layers-panel .panel-head, #offline-panel .panel-head {
   background: #3a2418 url(img/hunt-banner.webp) center / cover no-repeat;
   aspect-ratio: 960 / 400; min-height: 0; padding: 4px 4px 0 0;
   align-items: flex-start; justify-content: flex-end;
 }
-#hunt-panel .panel-head h2 {
+/* The user's painted "Map Layers" and "Offline Maps" ribbons */
+#layers-panel .panel-head { background-image: url(img/layers-banner.webp); aspect-ratio: 1200 / 241; }
+#offline-panel .panel-head { background-image: url(img/offline-banner.webp); aspect-ratio: 1200 / 240; }
+#hunt-panel .panel-head h2, #layers-panel .panel-head h2, #offline-panel .panel-head h2 {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
-#hunt-panel .panel-head .close { margin-top: 0; }
+#hunt-panel .panel-head .close, #layers-panel .panel-head .close, #offline-panel .panel-head .close { margin-top: 0; }
+
+/* Parcel lookup card: the user's painted "Parcel Viewer" ribbon */
+#sheet.parcel-view .sheet-head {
+  background: #3a2418 url(img/parcel-banner.webp) center / cover no-repeat;
+  aspect-ratio: 1200 / 249; min-height: 0; align-items: flex-start; padding-top: 4px;
+}

@@ -1248,7 +1248,7 @@ async function identify(latlng) {
   $('search-results').hidden = true;
   clearHighlight();
   L.circleMarker(latlng, { pane: 'highlight', radius: 6, color: '#fff', weight: 2, fillColor: '#b5541c', fillOpacity: 1 }).addTo(highlight);
-  showSheet('<div class="status">Looking up this spot…</div>');
+  showSheet('<div class="status">Looking up this spot…</div>', 'parcel');
 
   // On phones the info sheet covers the bottom half, so slide the map up.
   if (window.innerWidth < 800) {
@@ -1300,7 +1300,7 @@ async function identify(latlng) {
     `<div class="landuse-line"><span class="legend-sw" style="background:#${l.hex}"></span>
         ${esc(l.label)}: <b>${esc(l.name)}</b></div>`).join('');
 
-  showSheet(head + landuseHtml + accessHtml + parcelHtml);
+  showSheet(head + landuseHtml + accessHtml + parcelHtml, 'parcel');
 
   if (isFeature) {
     const p = parcel.properties;
@@ -1327,7 +1327,9 @@ async function identify(latlng) {
   }
 }
 
-function showSheet(html) {
+function showSheet(html, kind) {
+  // The map-tap land lookup gets the painted "Parcel Viewer" ribbon; other cards keep the plain header.
+  $('sheet').classList.toggle('parcel-view', kind === 'parcel');
   $('sheet-body').innerHTML = html;
   $('sheet').hidden = false;
   $('sheet').scrollTop = 0;
