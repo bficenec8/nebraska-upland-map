@@ -431,3 +431,14 @@ button, input, select, textarea { font-family: inherit; }
 .hunt-icon.painted span svg { width: 42px; height: 42px; }
 .type-btn .emo.painted svg { width: 44px; height: 44px; }
 .emo-inline.painted svg { width: 2.2em; height: 2.2em; }
+
+/* Hunt log: the user's painted "Hunt Log" banner (lettering is in the painting) */
+#hunt-panel .panel-head {
+  background: #3a2418 url(img/hunt-banner.webp) center / cover no-repeat;
+  aspect-ratio: 960 / 400; min-height: 0; padding: 4px 4px 0 0;
+  align-items: flex-start; justify-content: flex-end;
+}
+#hunt-panel .panel-head h2 {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+#hunt-panel .panel-head .close { margin-top: 0; }
