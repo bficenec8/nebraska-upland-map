@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nebraska Upland Hunter</title>
-  <meta name="theme-color" content="#3b2f1e">
+  <meta name="theme-color" content="#2a1a12">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,6 +17,24 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Splash: the user's Nebraska sunset painting, shown while the app loads -->
+  <div id="splash" role="img" aria-label="Nebraska Upland Hunter">
+    <div class="splash-backdrop"></div>
+    <div class="splash-card">
+      <div class="splash-art"></div>
+      <div class="splash-title">Nebraska Upland Hunter</div>
+      <div class="splash-sub">Loading maps…</div>
+    </div>
+  </div>
+  <script>
+    // Fade the splash once the page has loaded (shown at least 1.4 s, tap to skip, never more than 7 s).
+    (function () {
+      var s = document.getElementById('splash'), t0 = Date.now();
+      function hide() { if (!s || s.classList.contains('out')) return; s.classList.add('out'); setTimeout(function () { s.remove(); }, 700); }
+      window.addEventListener('load', function () { setTimeout(hide, Math.max(0, 1400 - (Date.now() - t0))); });
+      s.addEventListener('click', hide); setTimeout(hide, 7000);
+    })();
+  </script>
   <div id="map"></div>
 
   <!-- Top bar: search -->
