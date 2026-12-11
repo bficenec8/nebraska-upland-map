@@ -1,10 +1,10 @@
 // Service worker:
 //  - caches the app itself so it opens with no signal and installs as an app
 //  - serves saved USGS map tiles (saved by offline.js) when there's no signal
-const CACHE = 'upland-shell-v41';
+const CACHE = 'upland-shell-v42';
 const TILE_CACHE = 'upland-tiles-v1';
 const SHELL = [
-  './', 'index.html', 'style.css', 'offline.js', 'app.js', 'hunt.js', 'manifest.webmanifest', 'icon.svg',
+  './', 'index.html', 'style.css', 'offline.js', 'app.js', 'hunt.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon-32.png',
   'data/native_vegetation.geojson', // small, so it's kept for offline use automatically
   'img/wood.svg', 'img/grass.svg', 'img/feather.svg', 'img/canvas.svg', 'img/dusk-banner.svg', 'img/hunt-banner.webp', 'img/layers-banner.webp', 'img/offline-banner.webp', 'img/parcel-banner.webp',
   'img/icons/basemap.svg', 'img/icons/lidar.svg', 'img/icons/habitat.svg', 'img/icons/landcover.svg', 'img/icons/access.svg',

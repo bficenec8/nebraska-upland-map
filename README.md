@@ -78,5 +78,5 @@ Always confirm access rules in the official Public Access Atlas and posted signs
 - `app.js` – all map logic (layers, identify, search, GPS)
 - `hunt.js` – hunt log: marks, track recording, GPX export/import
 - `offline.js` – saving/deleting offline areas, tile math, offline identify
-- `sw.js`, `manifest.webmanifest`, `icon.svg` – installable app; serves saved tiles offline
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` – installable app (painted medallion icon); serves saved tiles offline
 - `serve.ps1` – tiny local web server for testing

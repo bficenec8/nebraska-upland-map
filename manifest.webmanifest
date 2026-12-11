@@ -1,6 +1,6 @@
 {
   "name": "Nebraska Upland Hunter",
-  "short_name": "Upland Hunter",
+  "short_name": "Nebraska Upland Hunter",
   "description": "Find public hunting access and identify land parcels in Nebraska.",
   "start_url": "./",
   "scope": "./",
@@ -8,6 +8,8 @@
   "background_color": "#3b2f1e",
   "theme_color": "#3b2f1e",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
