@@ -500,14 +500,15 @@ details.layer-group .lg-icon {
 .splash-flock { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .splash-card { z-index: 2; }
 .flush {
-  position: absolute; left: 50%; top: 42%; width: clamp(64px, 16vmin, 120px); opacity: 0;
+  position: absolute; left: 50%; top: 42%; width: clamp(96px, 24vmin, 180px); opacity: 0;
   --dx: 0; --dy: -50vh; --s: 1; --flip: 1; --delay: 0s;
   animation: flush 2s cubic-bezier(.22, .6, .3, 1) var(--delay) both;
 }
-.flush svg { display: block; width: 100%; fill: #24161a; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 190, 110, .25)); }
-.flush .wf { fill: #3a2629; }
-.flush .wf, .flush .wn { transform-box: fill-box; transform-origin: 40% 100%; animation: flap .16s ease-in-out infinite alternate; }
-.flush .wf { animation-delay: -.08s; }
+/* The user's own rooster and hen silhouettes: two frames (wings up / wings down) swapped to beat the wings. */
+.flush img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 6px rgba(255, 190, 110, .3)); }
+.flush .fd { position: absolute; left: 0; top: 0; }
+.flush .fu { animation: frame-a .24s steps(1) infinite; }
+.flush .fd { animation: frame-b .24s steps(1) infinite; }
 .f1 { --dx: -40vw; --dy: -44vh; --s: 1.05; --flip: -1; --delay: .25s; }
 .f2 { --dx: 38vw;  --dy: -48vh; --s: 1.15; --flip: 1;  --delay: .5s; }
 .f3 { --dx: -50vw; --dy: -16vh; --s: .9;  --flip: -1; --delay: .8s; }
@@ -519,7 +520,8 @@ details.layer-group .lg-icon {
   85%  { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--s)) scaleX(var(--flip)); }
 }
-@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.45); } }
+@keyframes frame-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes frame-b { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .splash-flock { display: none; } }
 
 /* Hunt log: show/hide saved tracks and marked spots on the map */
