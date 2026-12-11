@@ -32,6 +32,9 @@ const Hunt = (() => {
   const typeOf = (t) => TYPES[t] || TYPES.note;
   /** Icon markup for a mark type: the bird drawing if there is one, else the emoji. */
   const glyph = (t) => typeOf(t).svg || typeOf(t).emoji;
+  // The four birds are painted medallions; they get drawn larger than the small symbol icons.
+  const painted = (t) => /<image /.test(typeOf(t).svg || '');
+  const pc = (t) => (painted(t) ? ' painted' : '');
   /** Emoji prefix for plain-text messages (bird drawings can't go in text). */
   const textIcon = (t) => (typeOf(t).emoji ? typeOf(t).emoji + ' ' : '');
   const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -91,8 +94,8 @@ const Hunt = (() => {
   function icon(type) {
     const t = typeOf(type);
     return L.divIcon({
-      className: 'hunt-icon', html: `<span style="border-color:${t.color}">${glyph(type)}</span>`,
-      iconSize: [34, 34], iconAnchor: [17, 17],
+      className: 'hunt-icon' + pc(type), html: `<span style="border-color:${t.color}">${glyph(type)}</span>`,
+      iconSize: painted(type) ? [46, 46] : [34, 34], iconAnchor: painted(type) ? [23, 23] : [17, 17],
     });
   }
 
@@ -246,7 +249,7 @@ const Hunt = (() => {
 
   function typeGrid(prefix) {
     return `<div class="type-grid">${Object.entries(TYPES).map(([k, t]) =>
-      `<button class="type-btn" data-${prefix}="${k}"><span class="emo">${glyph(k)}</span>${esc(t.label)}</button>`).join('')}</div>`;
+      `<button class="type-btn" data-${prefix}="${k}"><span class="emo${pc(k)}">${glyph(k)}</span>${esc(t.label)}</button>`).join('')}</div>`;
   }
 
   // Long-press (or right-click) the map to add a mark at that spot.
@@ -275,7 +278,7 @@ const Hunt = (() => {
     clearHighlight();
     showSheet(`<div class="card" style="--c:${t.color}">
       <div class="kind">Hunt log mark</div>
-      <h4><span class="emo-inline">${glyph(m.type)}</span> ${esc(t.label)}${m.count > 1 ? ` × ${m.count}` : ''}</h4>
+      <h4><span class="emo-inline${pc(m.type)}">${glyph(m.type)}</span> ${esc(t.label)}${m.count > 1 ? ` × ${m.count}` : ''}</h4>
       ${COUNTED[m.type] ? `<div class="count-row"><span>${COUNTED[m.type]}</span>
           <button class="btn small secondary" id="mk-minus" aria-label="Fewer">−</button>
           <b id="mk-count">${m.count || '—'}</b>
@@ -636,7 +639,7 @@ const Hunt = (() => {
     const counts = {};
     for (const m of markers) counts[m.type] = (counts[m.type] || 0) + 1;
     $('marker-summary').innerHTML = markers.length
-      ? Object.entries(counts).map(([k, n]) => `<span class="emo-inline">${glyph(k)}</span> ${n}`).join(' &nbsp; ')
+      ? Object.entries(counts).map(([k, n]) => `<span class="emo-inline${pc(k)}">${glyph(k)}</span> ${n}`).join(' &nbsp; ')
       : 'No marks yet.';
 
     // Season summary: Nebraska upland seasons run fall to winter, so a season starts Sept 1.
@@ -676,7 +679,7 @@ const Hunt = (() => {
       const d = m.details || {};
       const li = document.createElement('li');
       li.className = 'recent-mark';
-      li.innerHTML = `<span class="emo-inline">${glyph(m.type)}</span>
+      li.innerHTML = `<span class="emo-inline${pc(m.type)}">${glyph(m.type)}</span>
         <div><b>${esc(typeOf(m.type).label)}${m.count > 1 ? ` × ${m.count}` : ''}</b>
           <small>${esc(when(m.time))}${d.place ? ` · ${esc(d.place)}` : d.county ? ` · ${esc(d.county)} Co.` : ''}</small></div>`;
       li.onclick = () => {

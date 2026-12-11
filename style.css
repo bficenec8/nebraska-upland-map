@@ -425,3 +425,9 @@ button, input, select, textarea { font-family: inherit; }
 /* Search bar and map buttons on canvas */
 #search, .fab, #search-results { background: var(--canvas) 0 0 / 300px 300px, #f8f0e0; }
 .fab svg { fill: var(--dusk-ink); }
+
+/* Painted bird medallions: drawn larger than the small symbol icons */
+.hunt-icon.painted span { width: 46px; height: 46px; border-width: 2px; overflow: hidden; }
+.hunt-icon.painted span svg { width: 42px; height: 42px; }
+.type-btn .emo.painted svg { width: 44px; height: 44px; }
+.emo-inline.painted svg { width: 2.2em; height: 2.2em; }
