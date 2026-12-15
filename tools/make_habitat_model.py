@@ -73,8 +73,8 @@ CLASSES = {
 }
 
 # Display classes (statewide quintiles): index -> (label, colour)
-DISPLAY = {1: ("Very low", "3b2a63"), 2: ("Low", "3b6e8f"), 3: ("Moderate", "2a9d8f"),
-           4: ("High", "8cc63f"), 5: ("Very high", "fde725")}
+DISPLAY = {1: ("Very poor habitat", "3b2a63"), 2: ("Poor habitat", "3b6e8f"), 3: ("Fair habitat", "2a9d8f"),
+           4: ("Good habitat", "8cc63f"), 5: ("Great habitat", "fde725")}
 
 
 def log(msg):

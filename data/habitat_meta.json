@@ -8,23 +8,23 @@
  ],
  "classes": {
   "1": {
-   "label": "Very low",
+   "label": "Very poor habitat",
    "color": "3b2a63"
   },
   "2": {
-   "label": "Low",
+   "label": "Poor habitat",
    "color": "3b6e8f"
   },
   "3": {
-   "label": "Moderate",
+   "label": "Fair habitat",
    "color": "2a9d8f"
   },
   "4": {
-   "label": "High",
+   "label": "Good habitat",
    "color": "8cc63f"
   },
   "5": {
-   "label": "Very high",
+   "label": "Great habitat",
    "color": "fde725"
   }
  },

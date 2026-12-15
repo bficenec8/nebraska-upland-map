@@ -528,8 +528,8 @@ const LANDCOVER = {
 // USDA Cropland Data Layer by tools/make_habitat_model.py. Statewide quintiles.
 // ------------------------------------------------------------------
 const HABITAT_CLASSES = {
-  5: ['Very high', 'fde725', 'h'], 4: ['High', '8cc63f', 'h'], 3: ['Moderate', '2a9d8f', 'h'],
-  2: ['Low', '3b6e8f', 'h'], 1: ['Very low', '3b2a63', 'h'],
+  5: ['Great habitat', 'fde725', 'h'], 4: ['Good habitat', '8cc63f', 'h'], 3: ['Fair habitat', '2a9d8f', 'h'],
+  2: ['Poor habitat', '3b6e8f', 'h'], 1: ['Very poor habitat', '3b2a63', 'h'],
 };
 const HABITAT = {
   tiles: 'tiles/habitat/{z}/{x}/{y}.png', classes: HABITAT_CLASSES, groups: { h: 'Predicted pheasant habitat' },
@@ -558,7 +558,7 @@ function renderHabitatLegend() {
     `<p class="fine">Estimated with the Jorgensen et al. (2014) pheasant habitat model, the science behind the Berggren Plan priority areas, run on USDA ${habitatMeta ? habitatMeta.year : ''} crop data.
      It rates the surrounding landscape (grass, CRP and wetlands within ~½ mile; crops, wheat and trees within ~3 miles), not one field.
      CRP: walk-in CRP from the Public Access Atlas counts exactly; other CRP is estimated from USDA's county CRP totals
-     (Grassland CRP left out), spread across each county's grass. Classes are statewide fifths. Not an official Game &amp; Parks map.</p>`;
+     (Grassland CRP left out), spread across each county's grass. The five ratings describe the habitat, not how many birds are there; each covers a fifth of the state. Not an official Game &amp; Parks map.</p>`;
 }
 
 if (!LANDCOVER[settings.landcover]) settings.landcover = 'off';
